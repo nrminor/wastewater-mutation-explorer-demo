@@ -1,0 +1,2908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Wastewater Mutation Explorer · Lungfish · Simulated data</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#0b0d0e;--paper:#f8f8ef;--layer:#14181b;--edge:#2a2e30;
+  --soft:#a1a7aa;--faint:#8d969c;--warm:#efaf80;--rise:#ff8b78;--fall:#80bfff;
+  --serif:Georgia,'Times New Roman',serif;--mono:'IBM Plex Mono','SFMono-Regular',Menlo,monospace;
+  font:15px/1.5 'Source Sans Pro',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+  font-variant-numeric:tabular-nums;scrollbar-color:#41484b var(--bg);accent-color:var(--warm)
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,figure{margin:0}
+body{background:var(--bg);color:var(--paper);-webkit-font-smoothing:antialiased}
+h1,.brand{font:400 29px/1.22 var(--serif);letter-spacing:-.025em}
+h2,h3{font-size:15px;line-height:1.4;font-weight:500}
+small,.quiet{color:var(--soft);font-size:13px;font-weight:400}
+b,strong{font-weight:550}
+svg{flex:none;display:block}
+button,input,select{background:none;color:inherit;border:0;font:inherit;padding:0}
+button,summary,select,input[type=range],input[type=checkbox]{cursor:pointer}
+button,summary{touch-action:manipulation}
+button:disabled{cursor:default;opacity:.4}
+button,input,select,summary{-webkit-tap-highlight-color:transparent;min-width:0}
+button{transition:color .14s,background-color .14s,border-color .14s}
+button:active:enabled{color:var(--warm)}
+:focus-visible{outline:2px solid var(--warm);outline-offset:4px;border-radius:4px}
+[hidden]{display:none!important}
+::selection{background:#814d2b;color:var(--paper)}
+::placeholder{color:var(--faint);opacity:1}
+input{caret-color:var(--warm)}
+.row,.between,.btn,.brand,.crumb,.quietBtn,.icon,.datum,.join,.site{display:flex;align-items:center;gap:9px}
+.between{justify-content:space-between}
+.wrap{width:min(calc(100% - 96px),1040px);margin:auto}
+header{border-bottom:1px solid #222627}
+header>.between{min-height:62px}
+.brand{font-size:19px;letter-spacing:-.01em;gap:8px}
+.brand img{width:auto;height:23px}
+.context{display:flex;align-items:center;gap:17px;font-size:13px;color:var(--soft);margin-left:9px}
+.context:before{content:'';height:16px;width:1px;background:#343a3c;transform:rotate(16deg)}
+.quietBtn,.crumb{min-height:35px;color:var(--soft);font-size:13px;gap:7px}
+.quietBtn:active,.crumb:active{color:var(--warm)}
+.sim{font-size:12px;gap:7px}
+.icon{width:34px;height:34px;border-radius:6px;justify-content:center;color:var(--soft);flex:none}
+.tools{display:flex;align-items:center;gap:9px}
+.btn{border:1px solid #303537;color:#dedfdc;border-radius:7px;padding:0 12px;min-height:36px;font-size:13px;white-space:nowrap;justify-content:center}
+.btn svg{color:var(--soft)}
+.btn.primary{color:var(--bg);background:var(--paper);border-color:var(--paper);font-weight:550}
+.scope{gap:8px;min-width:0}
+.scope .btn span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:190px}
+.scope .btn:last-child{flex:none}
+#lineageBtn.filtered{border-color:#88654a;color:var(--warm)}
+#lineageBtn.filtered svg{color:inherit}
+.title{position:sticky;top:0;z-index:6;gap:10px;padding:10px 0;background:var(--bg)}
+.intro p{font-size:13px;line-height:1.4;color:var(--soft);margin-top:4px;text-wrap:pretty}
+kbd{font:12px var(--mono);border:1px solid #393c3e;border-radius:4px;padding:2px 5px;color:var(--soft)}
+.rise{color:var(--rise)}
+.fall{color:var(--fall)}
+.mono{font:400 13px/1.5 var(--mono)}
+/* The full-length track is quiet paper between observations. */
+figcaption{margin:0 0 14px;min-height:22px}
+.key{gap:18px;font-size:12px;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:7px}
+.key span:before{content:'';display:block;width:3px;height:12px;background:var(--rise);border-radius:1px}
+.key span:first-child:before{background:var(--fall)}
+.barcode{height:clamp(100px,16.5vh,152px);position:relative;touch-action:pan-y;cursor:crosshair;user-select:none}
+.ink{position:absolute;inset:0;border-radius:4px;overflow:hidden;display:flex;background:#171b1d}
+.ink i{position:absolute;top:0;bottom:0;min-width:1px;width:.1%;background:currentColor;pointer-events:none}
+.ink .density{border-right:1px solid #171b1d55}
+.ink .strokes{position:absolute;inset:0;opacity:.7}
+.separateBands .strokes{opacity:1}
+.inkTools{gap:18px}
+.inkTools .pick{font-size:12px}
+.inkTools .key{border-left:1px solid var(--edge);padding-left:16px}
+.separateBands{display:grid;grid-template-columns:82px minmax(0,1fr);column-gap:8px}
+.separateBands .genes{grid-column:2}
+.separateBands .ink i{top:calc(50% + 1px)}
+.separateBands .ink .density{top:0;bottom:calc(50% + 1px)}
+.separateBands .ink:after{content:'';position:absolute;inset:calc(50% - 1px) 0;height:2px;background:var(--bg)}
+.bandLabels{display:grid;align-items:center;font-size:12px;color:var(--soft)}
+.ink.unreported{background:repeating-linear-gradient(130deg,#171b1d 0 5px,#2c3133 5px 6px)}
+.genes{width:100%;height:66px;overflow:visible;user-select:none;-webkit-user-select:none}
+.genes g{cursor:pointer;touch-action:manipulation}
+.genes rect{fill:transparent}
+.genes text{font-size:12px;fill:var(--soft)}
+.genes path{stroke:#566166;fill:none}
+.genes [aria-pressed=true] text{fill:var(--warm);font-weight:600}
+.genes [aria-pressed=true] path{stroke:var(--warm)}
+.genes g:focus-visible{outline:none}
+.genes g:focus-visible rect{stroke:var(--warm)}
+@media(hover:hover) and (pointer:fine){
+ .genes g[aria-pressed=false]:hover text{fill:var(--paper)}
+ .genes g:hover path{stroke:var(--paper)}
+}
+option{background:var(--layer);color:var(--paper)}
+.window{position:absolute;inset:-3px auto;border:1.5px solid var(--paper);background:#fff1;box-shadow:0 0 0 1px #14181b;z-index:3;cursor:grab;touch-action:none;border-radius:4px}
+.window:active{cursor:grabbing}
+.handle{position:absolute;left:0;top:0;bottom:0;width:min(24px,3vw);cursor:ew-resize;transform:translateX(-100%);touch-action:none}
+.handle:last-child{left:100%;transform:none}
+.handle:after{content:'';position:absolute;left:100%;top:50%;transform:translate(-50%,-50%);height:24px;width:7px;border-radius:4px;background:var(--paper);box-shadow:0 0 0 1px var(--bg)}
+.handle:last-child:after{left:0}
+.datum .name,.join{min-width:0;gap:9px;display:inline-flex;align-items:center;flex-wrap:wrap}
+.name{font-size:15px;letter-spacing:.005em}
+.link{color:#a5afb0;flex-shrink:0}
+.more{font-size:12px;color:var(--soft)}
+.searchbox{display:flex;align-items:center;gap:15px;border:1px solid #393f42;border-radius:10px;background:#121517;padding:0 17px;min-height:58px;cursor:text;color:var(--soft)}
+.searchbox input{width:100%;outline:none;font-size:17px;color:var(--paper);appearance:none}
+.searchbox:focus-within{border-color:#ac8366}
+input::-webkit-search-cancel-button{display:none}
+.searchbox.small{min-height:42px;gap:10px;border-radius:7px;padding:0 12px}
+.small input{font-size:14px}
+.tabs{gap:24px}
+.tabs button{color:var(--soft);font-size:14px;min-height:38px;border-bottom:1.5px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--paper);border-color:var(--warm)}
+.pages{padding-top:15px}
+.empty{min-height:110px;padding:25px 0;color:var(--soft);border-top:1px solid var(--edge);font-size:14px}
+.hist{display:flex;gap:3px;height:110px;border-bottom:1px solid #454d50}
+.hist button{flex:1;position:relative;display:flex;justify-content:center;align-items:end;border-radius:4px 4px 0 0}
+.hist button[aria-pressed=true]{background:#ffffff0c}
+.hist i{width:63%;max-width:22px;background:#87979f;display:block;min-height:3px;border-radius:2px 2px 0 0}
+.hist [aria-pressed=true] i{background:var(--warm)}
+.hist .zero i{width:7px;height:7px;background:none;border:1.5px solid #d6dbdc;border-radius:50%;margin-bottom:3px}
+.hist .absent i{min-height:0;height:1.5px;background:#879497;margin-bottom:6px;width:10px}
+.hist .limited i{height:16px;background:repeating-linear-gradient(130deg,#232729 0 3px,#9ba4a8 3px 4px)}
+.histlabel{height:34px;font-size:12px;color:var(--soft);align-items:start;padding-top:7px}
+details{margin:14px 0 40px;font-size:14px;color:var(--soft)}
+summary{width:fit-content;color:#d9dcda;min-height:32px}
+details p{margin-top:5px}
+#tip{position:fixed;background:#252a2d;border:1px solid #444c50;color:var(--paper);pointer-events:none;max-width:min(300px,90vw);font-size:13px;white-space:pre-line;border-radius:7px;z-index:9;padding:8px 12px}
+dialog{color:var(--paper);background:#121517;padding:24px;width:min(446px,calc(100% - 28px));max-height:87svh;border:1px solid #34383a;border-radius:12px}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:18px;font-weight:550;letter-spacing:-.014em}
+dialog .heading{margin-bottom:20px}
+dialog p{font-size:14px;color:#bac0c3;margin-top:14px}
+dialog p b{color:var(--paper)}
+#places{height:min(44svh,360px);overflow:auto;margin:12px -8px;overscroll-behavior:contain;scrollbar-width:thin}
+.site{font-size:14px;padding:8px;border-radius:5px;cursor:pointer;min-height:40px}
+.site input{flex:none;width:15px;height:15px;margin:0 4px 0 0}
+#places{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));align-content:start}
+.dialogFoot{border-top:1px solid var(--edge);padding-top:16px}
+@media(hover:hover) and (pointer:fine){
+  .quietBtn:hover,.crumb:hover,.tabs button:hover,.itemhead h2 button:hover{color:var(--paper)}
+  .icon:enabled:hover,.btn:not(.primary):hover,.site:hover,.hist button:hover{background:#24292b;color:var(--paper)}
+  .btn.primary:enabled:hover{background:#e1e0d9}
+}
+.wrap{width:min(94%,1840px)}
+header>.between{min-height:54px}
+main{padding:28px 0 56px;overflow-anchor:none}
+h1{font-size:28px}
+h2{font-weight:500}
+.tools{flex-wrap:wrap}
+.scope .btn{gap:8px}
+.scope .btn span{max-width:none}
+.scope #siteBtn span{max-width:160px}
+#overview{position:sticky;top:var(--controls);z-index:5;display:flow-root;background:var(--bg)}
+#results{scroll-margin-top:var(--pinned)}
+.barcodeToggle{gap:5px;min-height:32px}
+#stage:not(.pastIntro) .barcodeToggle[aria-expanded=true]{visibility:hidden}
+#overview:has(.barcodeToggle[aria-expanded=false]) :is(.inkTools,.tracks){display:none}
+.barcode{height:82px}
+.window{border-color:#ffc59d}
+.window .handle:after{background:#ffd3b5}
+figcaption{margin-bottom:9px;min-height:26px;flex-wrap:wrap}
+figcaption button{font-size:13px}
+.key{gap:14px}
+.matched{color:#d0d5d4;gap:6px;min-height:26px}
+.matched b{color:var(--paper)}
+.separate{color:#697478}
+.headTools{gap:22px}
+.pick{display:inline-flex;gap:5px;align-items:center;position:relative;cursor:pointer;min-height:34px}
+.pick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:15px}
+.pick:focus-within{outline:2px solid var(--warm);outline-offset:3px;border-radius:4px}
+.pick svg{color:var(--soft)}
+.pick span{white-space:nowrap}
+.pick.marked,.pick.marked svg{color:var(--warm)}
+.scrubber{margin:9px 0 0;gap:8px}
+.rail{position:relative;flex:1;height:48px;min-width:0}
+.ticks{position:absolute;inset:15px 8px 0;border-top:1px solid #41484b;color:var(--faint);font-size:11px}
+.ticks span{position:relative;display:flex;flex-direction:column;align-items:center;
+  gap:8px;white-space:nowrap;width:0;height:100%}
+.ticks span:before{content:'';height:7px;width:1px;background:#646a6d;margin-top:-4px}
+.ticks span:first-child{align-items:flex-start}
+.ticks span:last-child{align-items:flex-end}
+.ticks .early{color:var(--paper)}
+.ticks .late{color:var(--warm)}
+.scrubber input{appearance:none;position:absolute;inset:0 0 auto;width:100%;height:32px;margin:0;
+  --handle:calc((100% - 16px) * var(--distance) / 11 + 16px);
+  --rail:radial-gradient(circle 6px at 8px 50%,#ced6d6 68%,var(--bg) 74% 95%,transparent 100%),
+    radial-gradient(circle 7px at calc(100% - 8px) 50%,var(--warm) 68%,var(--bg) 74% 95%,transparent 100%),
+    linear-gradient(90deg,#ced6d6,var(--warm)) center / calc(100% - 16px) 2px no-repeat}
+.scrubber input::-webkit-slider-thumb{appearance:none;width:var(--handle);height:30px;background:var(--rail);cursor:grab}
+.scrubber input::-moz-range-thumb{width:var(--handle);height:30px;background:var(--rail);cursor:grab;border:0}
+.scrubber input:disabled{cursor:default}
+.scrubber>.icon{align-self:flex-start}
+#tools{position:sticky;top:var(--below-barcode);z-index:5;background:var(--bg);
+  padding:19px 0 15px;gap:15px;flex-wrap:wrap}
+#tools .left{gap:24px;flex-wrap:wrap}
+.genePick{font-size:21px;font-weight:500;letter-spacing:-.02em;min-width:calc(7.25em + 19px)}
+.tools .btn{height:36px}
+.tabs{gap:19px}
+.tabs small{margin-left:5px;color:var(--faint);font-size:12px}
+.tabs button{min-height:36px}
+.searchbox.small{min-height:36px;width:254px;padding:0 10px}
+.small input{flex:1;min-width:0}
+.small .icon{width:22px;height:28px}
+#split{display:grid;grid-template-columns:minmax(0,1fr)}
+#grid{min-width:0}
+.cols{display:grid;grid-template-columns:minmax(145px,1.25fr) minmax(180px,1.75fr) 12.5% 12.5% 13%;gap:0 2%;align-items:center;padding-inline:15px}
+.labels{min-height:40px;color:var(--soft);font-size:12px;position:sticky;top:var(--pinned);z-index:4;background:#121618;border-block:1px solid var(--edge)}
+.labels .pick{font-weight:500;color:#d9dedd;justify-self:start}
+.labels span:nth-child(n+3),.pair{text-align:right}
+.labels>span:last-child{text-align:left;padding-left:12%}
+.result{border-bottom:1px solid #23282a;min-height:50px}
+.result button{scroll-margin-top:calc(var(--pinned) + 40px)}
+.result>button{grid-column:1/-2;display:grid;grid-template-columns:subgrid;gap:inherit;align-items:center}
+.key #interval:before{display:none}
+.key #interval{padding-left:13px;border-left:1px solid var(--edge);gap:0;font-variant-numeric:tabular-nums}
+#interval bdi{width:4.75ch;text-align:right}
+.ink .dim{opacity:.06!important}
+.rowKey,.result .delta,.pair{min-height:49px;display:flex;align-items:center}
+.rowKey{gap:9px;flex-wrap:wrap;text-align:left;font-size:15px;padding-block:8px}
+.rowKey .place{font-size:12px;color:var(--soft);padding-right:4px}
+.result .delta{gap:16px;justify-content:flex-start}
+.delta b{font-size:15px;font-weight:550;min-width:74px;text-align:right}
+.delta .muted{color:var(--faint);font-weight:400}
+.pair{justify-content:flex-end;color:#afb6b8;font-size:14px}
+.bar{position:relative;width:min(70%,300px);height:16px;flex:1}
+.bar:before{content:'';height:100%;width:1px;position:absolute;left:50%;background:#4d5356}
+.bar i{position:absolute;background:currentColor;border-radius:1px;height:7px;top:5px;opacity:.9}
+.bar .rise{left:calc(50% + 1px)}
+.bar .fall{right:50%}
+.editCell{justify-self:start;display:flex;align-items:center;margin-left:12%;color:var(--soft);font-size:13px;gap:7px;min-height:34px;padding:0 3px;border-radius:5px}
+.editCell.filled{color:var(--warm)}
+.editCell .addLabel{opacity:0}
+.editCell:focus .addLabel{opacity:1}
+.result>button:focus-visible{outline-offset:-1px}
+.result:is(.selected,.pinned){background:#202629;border-bottom-color:#343a3d}
+.result.selected{box-shadow:inset 2px 0 var(--warm)}
+.result.selected .rowKey{color:#ffd4b1}
+.pages .quietBtn{margin-left:12px}
+.pages{gap:12px;flex-wrap:wrap}
+aside{min-width:0;border-left:1px solid var(--edge);padding:0 0 12px 25px}
+aside .dismiss{width:auto;gap:6px;padding-inline:6px;color:#cbd0d1;scroll-margin-top:var(--pinned)}
+aside .dismiss kbd{font-size:11px}
+aside .dismiss:focus-visible{outline-offset:-2px}
+aside h2{font-weight:500;letter-spacing:-.02em;font-size:20px;line-height:1.35;overflow-wrap:anywhere}
+aside h3{font-size:14px}
+aside .join{margin:14px 0 10px;display:flex;flex-wrap:wrap;gap:8px}
+aside .join .link{color:#9da8ac}
+.metric{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.metric b{font-size:25px;letter-spacing:-.025em}
+.period{display:grid;grid-template-columns:1fr auto 1.17fr;align-items:center;column-gap:7px;min-height:27px;font-size:13px}
+.period>span:last-child{text-align:right;color:var(--soft)}
+aside section{border-top:1px solid var(--edge);padding:15px 0;margin-top:10px}
+aside section p{margin:6px 0;color:var(--soft);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+aside .quietBtn{color:#cbd0d1}
+aside .noteAction{color:var(--warm);font-size:13px;flex-shrink:0}
+aside .mainItem{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px;margin-bottom:5px}
+aside .mainItem .between{flex-wrap:wrap;gap:0 6px}
+aside .mainItem .join{margin:0;min-height:35px}
+aside .rel{width:100%;gap:6px;min-height:36px;text-align:left;justify-content:space-between}
+aside .rel .join{margin:0;font-size:14px;color:#d4d8d9;gap:6px}
+aside .message{margin:6px 0 10px;color:var(--soft);font-size:14px}
+aside details{margin:7px 0}
+aside summary{font-size:13px}
+aside .price{font-size:13px;color:var(--soft)}
+.timeline{margin:14px 0 6px}
+.hist{height:54px;gap:5px}
+.hist i{background:#75848a}
+.hist button.early i{background:#bbcbcf}
+.hist button.late i{background:#efaf80}
+.hist .zero i{background:transparent}
+.hist .absent i{height:2px;background:#9ca6a9}
+.hist .limited i{height:14px;background:repeating-linear-gradient(130deg,#232729 0 3px,#9ba4a8 3px 4px)}
+.histlabel{font-size:11px;height:auto;gap:4px 12px;flex-wrap:wrap}
+.timeline figcaption{font-size:12px;margin-bottom:3px;min-height:20px}
+#panel{max-width:96%;padding:22px}
+#panel.coverage{width:min(870px,95%)}
+#panel.editor{width:min(490px,95%)}
+#panel .searchbox{width:100%;min-height:42px}
+#panel .heading{margin-bottom:13px}
+#panel select,#panel textarea{background:#0e1012;border:1px solid #363a3d;border-radius:6px;font:inherit;color:var(--paper);padding:6px 8px;min-width:0}
+#panel textarea{width:100%;display:block;resize:vertical;margin-top:6px}
+#panel select{font-size:13px}
+#panel .field{font-size:14px;min-height:44px;gap:12px}
+#panel .dialogFoot{margin-top:17px;flex-wrap:wrap}
+#panel p{line-height:1.5}
+#panel .notice{font-size:13px;color:var(--soft);margin:5px 0 15px}
+.lineageInfo h3{margin-bottom:6px}
+.lineageInfo summary,.lineageStatus,.referenceLink{display:flex;align-items:center;justify-content:space-between;
+  width:100%;min-height:36px;gap:6px;font-size:14px;color:var(--paper);text-align:left}
+.lineageInfo summary::-webkit-details-marker{display:none}
+.lineageInfo summary .row,.lineageStatus small,.referenceLink small{color:var(--soft);font-size:12px;gap:5px}
+.lineageInfo details{margin:1px 0}
+.lineageInfo details[open] summary svg,.branchToggle[aria-expanded=true] svg{transform:rotate(90deg)}
+.referenceRows{margin:2px 0 8px 2px;border-left:1px solid #3b4245}
+.referenceLink{min-height:36px;font-size:13px;padding:0 6px 0 12px}
+.referenceLink small{margin-left:auto}
+.referenceLink svg{color:var(--soft)}
+.referenceLink:focus-visible{outline-offset:-2px}
+.lineageInfo .referenceNote{font-size:12px;margin:2px 0 8px 14px}
+#panel.lineages[open]{display:flex;flex-direction:column;max-height:min(90dvh,680px);overscroll-behavior:contain}
+#panel.lineages .heading{margin-bottom:0}
+#panel.lineages .searchbox{flex:none}
+.lineageActions{margin:8px 0 6px;gap:5px}
+.lineageActions .quiet{font-size:13px}
+#lineageTree{min-height:78px;height:min(40svh,300px);overflow-y:auto;overscroll-behavior:contain;
+  margin-inline:-6px;scrollbar-width:thin}
+#lineageTree ul{margin:0;padding:0;list-style:none}
+#lineageTree ul ul{margin-left:13px;padding-left:10px;border-left:1px solid #34393b}
+.branchRow{display:flex;align-items:center;padding-right:7px;border-radius:5px}
+.branchToggle{width:32px;height:42px}
+.branchToggle:focus-visible,.branchRow input:focus-visible{outline-offset:-1px}
+.branchRow label{flex:1;min-height:42px;cursor:pointer;font-size:14px}
+.branchRow input{cursor:pointer;width:15px;height:15px;margin:0;flex:none}
+.branchRow small{margin-left:auto}
+.leaf{padding-left:32px}
+.branchRow:has(:indeterminate){background:#efaf800c}
+.branchRow:has(:indeterminate,:checked) label,.branchRow:has(:indeterminate,:checked) small{color:var(--warm)}
+@media(hover:hover) and (pointer:fine){
+ .branchRow:hover,.referenceLink:hover{background:#ffffff08}
+ .referenceLink:hover,.referenceLink:hover small,.referenceLink:hover svg,
+ .lineageInfo summary:hover .row{color:var(--warm)}
+}
+.editor h3{font-size:19px;font-weight:500;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#panel .choice{display:block;margin:16px 0 10px}
+#panel .choice select{display:block;width:100%;margin-top:5px}
+#panel .field select{width:136px}
+#panel .notes{display:block;font-size:14px;margin-top:14px}
+#panel .danger{color:var(--rise)}
+.datesGrid{display:grid;grid-template-columns:128px 1fr 1fr;gap:10px;align-items:center}
+.datesGrid small{font-size:12px}
+.roster{max-height:49svh;overflow:auto;margin:10px 0;scrollbar-width:thin}
+.dayLine{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));align-items:center;height:16px;background:#1c2224;border-radius:3px;padding:0 2px}
+.dayLine i{display:block;justify-self:center;width:6px;height:6px;border-radius:50%;background:var(--warm)}
+.event{padding:10px 0;border-top:1px solid var(--edge);font-size:13px}
+.event .lineLabel{color:var(--soft);font-size:12px;display:block;margin-top:4px}
+.event .flag{color:#b0b9bc;font-size:12px}
+.event .flag.ok{color:#8ecdc4}
+.event .raw{color:#d5dcdd;font-size:12px}
+.topDates{font-size:13px;margin-top:16px}
+#tools .tools{margin-left:auto}
+.spark{display:flex;height:52px;align-items:stretch;margin-top:5px;border-bottom:1px solid #384246}
+.spark>span{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.spark .early,.spark .late,.spark .cursor{background:#ffffff08}
+.spark .cursor{background:#ffffff12}
+.spark i{display:block;background:#87999f;width:46%;max-width:20px;min-height:3px;border-radius:2px 2px 0 0}
+.spark .early i{background:#d0d9d9}
+.spark .late i{background:var(--warm)}
+.spark .zero i{width:6px;height:6px;border:1px solid #aeb8bc;background:none;border-radius:50%;margin-bottom:3px}
+.spark .absent i{width:9px;min-height:1px;background:#89979a;margin-bottom:5px}
+@container primary (max-width:1210px){
+ .period{font-size:12px}
+ .period>span:last-child{font-size:11px}
+ .histlabel span:nth-child(2){order:1;width:100%;text-align:center}
+}
+@media(min-width:681px){
+ #split.open{grid-template-columns:minmax(0,1fr) minmax(288px,31%);gap:24px}
+ #split.open .cols{grid-template-columns:1.24fr 1.5fr 14% 14% 16%;gap:0 1.5%;padding-inline:10px}
+ #split.open .delta{gap:6px}
+ aside{align-self:start;position:sticky;top:calc(var(--pinned) + 4px);max-height:min(800px,100svh - var(--pinned) - 8px);overflow-y:auto;scrollbar-width:thin}
+ #split.open .editCell{margin-left:0;min-width:32px}
+ #split.open .labels>span:last-child{padding-left:3px}
+}
+@container primary (max-width:1210px){
+ aside{padding-left:16px}
+ #split.open .cols{grid-template-columns:1.05fr 1.32fr 17% 17% 36px;gap:0 1%}
+ #split.open .editCell span,#split.open .labels>span:last-child{display:none}
+ #split.open .labels{font-size:11px}
+}
+@container primary (max-width:940px){
+ #split.open{gap:16px;grid-template-columns:minmax(0,1fr) 282px}
+ #split.open .cols{grid-template-columns:1.12fr 1fr 32px;gap:6px;padding:0 4px}
+ #split.open :is(.pair,.labels>span:nth-child(n+3)){display:none}
+ .delta b{font-size:13px;min-width:65px}
+}
+@media(hover:hover) and (pointer:fine){
+ .result:hover:not(.selected,.pinned){background:#161b1d}
+ .result:hover .addLabel{opacity:1}
+ .editCell:hover,.noteAction:hover{color:#ffcca7}
+ .pick:hover,.rel:hover .join{color:var(--paper)}
+}
+@media(max-width:1100px){
+ .wrap{width:94%}
+ .genePick{font-size:19px}
+ aside{padding-left:17px}
+}
+@media(max-width:880px){
+ #tools{align-items:flex-start}
+ .cols{grid-template-columns:1fr 1fr 13% 13% 7%;padding-inline:8px}
+ .editCell span,.labels>span:last-child{display:none}
+ #tools{padding-top:22px;gap:12px}
+ .ticks span:nth-child(even):not(:last-child),.ticks span:nth-child(11){font-size:0}
+ .inkTools{gap:12px}
+ .inkTools .key{padding-left:10px}
+ .scope{gap:8px}
+ .headerSearch{display:none}
+ .headerSearch span{display:none}
+ .result .delta{gap:7px}
+}
+@media(max-width:680px){
+ #split.open{display:block}
+ #split.open #grid{display:none}
+ aside{border:0;padding:0;max-width:580px;margin:auto}
+ main:has(aside) #tools{display:none}
+ main:has(aside) #split{margin-top:12px}
+ .wrap{width:calc(100% - 36px)}
+ .headTools{gap:12px}
+ .brand{font-size:18px}
+ .sim{font-size:11px}
+ .headTools .pick{font-size:12px}
+ main{padding-top:20px}
+ h1{font-size:24px}
+ .title{gap:6px;padding:7px 0}
+ .intro p{font-size:12px}
+ .title{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ .scope{display:contents}
+ #lineageBtn{grid-area:1/2}
+ #timeBtn{grid-column:1/-1;grid-row:2}
+ .sidebarToggle{grid-area:1/3}
+ .scope .btn{padding:0 8px;gap:6px;font-size:12px}
+ .scope #siteBtn span{max-width:98px}
+ .hidePhone{display:none}
+ .referenceLink{min-height:41px}
+ .branchToggle{width:36px}
+ .leaf{padding-left:36px}
+ figcaption{font-size:12px}
+ .barcode{height:60px}
+ .genes{height:74px}
+ .handle{width:17px}
+ .key{gap:10px;font-size:11px}
+ .matched{font-size:12px}
+ .key #interval{display:none}
+ .inkTools{width:100%;flex-wrap:wrap;row-gap:0}
+ .inkTools .key{margin-left:auto;border:0;padding:0}
+ .inkTools .pick{min-height:30px}
+ .tracks.separateBands{grid-template-columns:60px minmax(0,1fr)}
+ .bandLabels{font-size:11px}
+ .rail{height:42px}
+ .ticks span:nth-child(n){font-size:0}
+ .ticks span:is(:first-child,:nth-child(5),:nth-child(9),:last-child){font-size:10px}
+ #tools{padding-top:14px;gap:8px}
+ #tools .tools{order:1}
+ #tools .tools .pick{font-size:12px}
+ #tools .left{gap:13px}
+ .tabs{gap:13px}
+ .tabs button{font-size:13px}
+ .tabs small{font-size:11px;margin-left:3px}
+ .tools{width:100%;flex-wrap:nowrap}
+ .tools .btn{padding:0 9px;font-size:12px}
+ .searchbox.small{flex:1;min-width:0}
+ .tools .searchbox{gap:5px}
+ .tools .btn span{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+ .searchbox input{font-size:16px}
+ .searchbox kbd{display:none}
+ .cols{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 30px;gap:5px;padding:0 4px}
+ .pair,.labels>span:nth-child(n+3){display:none}
+ .rowKey{gap:5px;font-size:13px}
+ .delta b{min-width:62px;font-size:13px}
+ .delta .bar{max-width:125px}
+ .editCell{margin-left:0;justify-self:center}
+ .datesGrid{grid-template-columns:82px 1fr 1fr;gap:7px}
+ .event .lineLabel,.event .raw{font-size:11px}
+ .event{font-size:12px}
+ .dayLine i{width:4px;height:4px}
+ #panel{padding:16px}
+ #panel .field select{width:120px}
+ .window:focus-within{z-index:5}
+}
+@media(max-width:390px){
+ .ticks span:nth-child(9){font-size:0}
+ .headTools{gap:9px}
+ .headTools .sim{font-size:11px}
+ .brand{font-size:16px}
+ .brand img{height:19px}
+ .tabs small{display:none}
+ .genePick{font-size:17px}
+ .pick span{max-width:141px;overflow:hidden;text-overflow:ellipsis}
+ .inkTools .pick span{max-width:none}
+ .tools .searchbox{padding:0 6px}
+ .delta .bar{display:none}
+ .cols{grid-template-columns:minmax(0,1fr) 96px 27px}
+ .labels .pick{font-size:11px}
+ .delta b{min-width:70px;text-align:left}
+}
+@media(max-width:560px){
+ #tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+ #tools .tools{display:contents}
+ #tools .left{grid-column:1/-1}
+ #tools .searchbox{width:100%}
+ #tools .left{width:100%;justify-content:space-between}
+ #tools .tabs{gap:10px}
+ .tabs small{display:none}
+ .tools .searchbox input::placeholder{font-size:13px}
+ .inkTools{gap:10px}
+ .key span{gap:4px}
+}
+@media(min-width:1200px){
+ main{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:22px}
+ .intro{z-index:7}
+ .title{align-self:start}
+ .title:before{content:'';position:absolute;inset:0 100% 0 -100vw;background:var(--bg)}
+ #workspace{grid-column:1/-1;margin-top:8px}
+}
+.sidebarToggle{background:#e7ebe8;color:#12191b;border-color:#e7ebe8;font-weight:550}
+.sidebarToggle svg{color:inherit}
+.sidebarToggle[aria-controls=results] svg{transform:rotate(180deg)}
+#stage{--controls:56px}
+#workspace{display:grid;grid-template-columns:minmax(0,1fr)}
+#primary{container:primary / inline-size;min-width:0;
+  --below-barcode:calc(var(--controls) + var(--overview-height,0px));
+  --pinned:calc(var(--below-barcode) + var(--tools-height,0px))}
+#primary .scrubber{scroll-margin-top:var(--below-barcode)}
+#space{min-width:0;display:flex;flex-direction:column;scroll-margin-top:var(--controls)}
+#scatter{flex:none}
+#pinShelf{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px;min-width:0}
+#pinShelf .plotHead{margin-bottom:6px}
+#space h2,.suggestions h3{font-size:16px;letter-spacing:-.02em}
+#pinCount{color:var(--warm);margin-left:4px}
+#space .plotHead{min-height:35px;gap:4px 8px;flex-wrap:wrap}
+.choiceSet{gap:14px}
+.choiceSet button{font-size:12px;color:var(--soft);min-height:33px;border-bottom:1px solid transparent}
+.choiceSet button[aria-pressed=true]{color:var(--warm);border-color:var(--warm)}
+#space select{font-size:13px;color:var(--paper);min-height:32px}
+#space .chartLine{color:var(--soft);font-size:12px;min-height:30px;flex-wrap:wrap;gap:3px 10px}
+#space .chartLine label.row{gap:4px}
+#limitText{color:var(--paper)}
+#space .keyLine{gap:2px 10px;font-size:11px}
+#space #scopeHint{display:block;font-size:12px;margin:5px 0}
+#space .scrubber{margin-top:2px}
+#space .rail{height:40px}
+#space .ticks span{font-size:10px}
+#space .ticks span:not(:first-child,:nth-child(5),:nth-child(8),:last-child){font-size:0}
+#space .clearPins{background:var(--warm);color:var(--bg);border-color:var(--warm);
+  font-size:13px;font-weight:550;min-height:34px;gap:8px;padding:0 10px}
+.clearPins kbd{font-size:11px;color:inherit;border-color:#38241466}
+#space .clearPins:disabled{color:var(--soft);background:transparent;border-color:var(--edge);opacity:.72}
+.clearPins:disabled kbd{border-color:var(--edge)}
+@media(hover:hover) and (pointer:fine){
+ button.sidebarToggle:hover,#space .clearPins:enabled:hover{background:var(--paper);color:var(--bg)}
+ .choiceSet button:hover{color:var(--paper)}
+}
+#byName{min-width:0;max-width:49%;text-overflow:ellipsis}
+.suggestions{flex:none;margin-top:12px;border-top:1px solid var(--edge)}
+.suggestions h3{padding-top:13px}
+.suggestions h3:has(button){padding:0}
+.suggestions h3 button{width:100%;min-height:44px;text-align:left;line-height:1.35;padding:8px 0}
+.suggestions h3 .row{gap:5px;font-size:13px;color:var(--soft)}
+.suggestions [aria-expanded=true] svg{transform:rotate(180deg)}
+.suggestions small,.suggestionHelp{font-size:12px;color:var(--soft)}
+.suggestions .contextLine{display:block;margin:6px 0 10px}
+.suggestionHelp{flex-wrap:wrap;gap:2px 10px;min-height:32px}
+.suggestionHelp button{color:#d9dedd;min-height:36px;gap:4px;font-size:13px}
+.suggestionEmpty{margin:12px 0 6px;font-size:13px;color:var(--soft)}
+.suggestion{border-top:1px solid var(--edge);padding-block:5px;cursor:pointer}
+.suggestItem{display:block;width:100%;min-height:24px;overflow:hidden;text-align:left;text-overflow:ellipsis;white-space:nowrap}
+.suggestItem .join{gap:4px;flex-wrap:nowrap;line-height:1.4}
+.suggestItem .link{width:13px;color:var(--soft)}
+.historyReference{gap:4px;color:#c4ccce;font-size:12px;min-height:26px;flex-wrap:wrap;text-align:left}
+.historyReference .row{gap:1px;white-space:nowrap}
+.trace .historyReference{grid-column:1/3;justify-self:start;font-size:11px;color:var(--soft)}
+.suggestion .between{gap:4px;font-size:12px;flex-wrap:wrap}
+.suggestion .between b{white-space:nowrap}
+@media(hover:hover) and (pointer:fine){
+ .suggestItem:hover,.historyReference:hover,.suggestions button:hover{color:var(--warm)}
+}
+#historyList{overflow-y:auto;max-height:440px;scrollbar-width:thin;padding-right:4px}
+#historyList:focus-visible{outline-offset:1px}
+.historyRow{display:grid;grid-template-columns:minmax(0,1fr) 47% 28px;column-gap:8px;align-items:center}
+.trace{margin-block:3px 7px}
+.trace:nth-child(n+12){content-visibility:auto;contain-intrinsic-height:auto 36px}
+.historyRow .spark{height:36px;margin-top:0}
+.historyRow .meta{min-width:0;font-size:13px}
+.traceName{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inspected .traceName,.trace .fit,.historyRow .icon[aria-pressed=true]{color:var(--warm)}
+.historyRow .icon[aria-pressed=true] svg{fill:currentColor}
+.trace .fit{text-decoration:underline;text-underline-offset:3px}
+.trace .point{color:#d5dcdf;font-size:12px;white-space:nowrap}
+.trace small{font-size:11px;white-space:nowrap}
+.historyRow .icon{height:34px;width:28px}
+.historyRow button:focus-visible,.suggestions button:focus-visible{outline-offset:-2px}
+.plotY,#xCaption{font-size:12px;color:#c2cace}
+.plotY{min-height:24px;gap:0 4px;flex-wrap:wrap;margin-left:45px}
+#fitSelection{color:var(--warm);font-size:11px;min-height:24px;text-underline-offset:3px}
+#xCaption{margin:13px 0 3px;text-align:center}
+#plane{position:relative;height:clamp(208px,27svh,320px);margin-left:30px;padding:15px;
+  touch-action:none;user-select:none;cursor:crosshair;-webkit-user-select:none}
+#axes,#cloud{position:absolute;inset:15px;width:calc(100% - 30px);height:calc(100% - 30px);overflow:visible;pointer-events:none}
+#axes{background:#101416;color:var(--soft);font-size:11px}
+#axes svg{width:100%;height:100%}
+#axes span{position:absolute;display:flex;justify-content:center;white-space:nowrap}
+.tickX{top:0;height:100%;width:0;border-left:1px solid #282e31;align-items:end}
+.tickY{width:100%;height:0;border-bottom:1px solid #282e31;align-items:center}
+#axes .tickY{justify-content:start}
+#axes .tickY b{position:absolute;right:calc(100% + 10px);font-weight:400}
+#axes .tickX b{position:absolute;top:calc(100% + 14px);font-weight:400}
+#dots circle{transform-box:view-box;fill:currentColor;opacity:.72;stroke:#0b0d0e;stroke-width:.65}
+#dots circle.compound{fill:var(--bg);fill-opacity:.36;stroke:currentColor;stroke-width:1.2}
+#dots.watching circle{opacity:.28}
+#dots.watching :is(.pinned,.inspected){opacity:1;stroke:var(--paper);stroke-width:2;r:5px}
+#dots.watching .compound:where(.pinned,.inspected){fill:none;r:6px}
+#dots.watching circle.inspected{stroke:var(--warm);r:8px}
+#loop{stroke:var(--warm);stroke-width:1.5;fill:#efaf8022}
+.spark .limited i{height:13px;background:repeating-linear-gradient(130deg,#232729 0 3px,#9ba4a8 3px 4px)}
+.spark .blank i{display:none}
+.spark.signed{background:linear-gradient(#41484b,#41484b) center / 100% 1px no-repeat;border:none}
+.spark.signed span{position:relative}
+.spark.signed i{position:absolute;bottom:50%;min-height:1.5px}
+.spark.signed .value i{background:currentColor}
+.spark.signed .fall i{top:50%;bottom:auto;border-radius:0 0 2px 2px}
+.spark.signed :is(.zero,.absent,.limited) i{transform:translateY(50%);margin:0}
+#space .traceLegend{display:flex;align-items:center;font-size:11px;min-height:27px}
+@media(min-width:1060px){
+ #workspace:has(#space:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(390px,31%,550px);gap:26px}
+ #space{align-self:start;border-left:1px solid var(--edge);padding-left:23px;position:sticky;
+   top:var(--controls);max-height:calc(100svh - var(--controls) - 10px);overflow-y:auto;scrollbar-width:thin}
+}
+@media(min-width:1060px) and (min-height:750px){
+ #pinShelf,#traces{display:flex;flex-direction:column;min-height:0}
+ #pinShelf>.between,#traces>.chartLine{flex:none}
+ #historyList{max-height:none;flex:none}
+ #historyList:has(.trace:nth-child(3)){flex:0 1 auto;min-height:148px}
+}
+@media(min-width:1060px) and (max-height:749px){
+ #pinShelf .plotHead{position:sticky;top:0;background:var(--bg);z-index:1}
+ #historyList{max-height:none}
+}
+@media(max-width:1059px){
+ .sidebarToggle{width:86px;gap:5px;padding:0 8px}
+ #space{border-top:1px solid var(--edge);padding-top:16px;margin-top:24px;
+   min-height:calc(100svh - var(--controls) - 56px)}
+ #plane{height:290px}
+ .historyRow{grid-template-columns:minmax(0,1fr) min(55%,100% - 185px) 28px}
+}
+@media(min-width:681px){
+@container primary (max-width:1040px){
+ #tools{gap:9px;align-items:center}
+ #tools .left{gap:16px}
+ .tabs{gap:12px}
+ .tools .searchbox{width:clamp(155px,21cqi,222px)}
+ .tools .btn span{overflow:hidden;text-overflow:ellipsis;max-width:106px}
+ .cols{grid-template-columns:1.1fr 1.65fr 14% 14% 15%;gap:0 1.3%;padding-inline:8px}
+ .labels>span:last-child{padding-left:3px}
+ .editCell{margin-left:0}
+ .result .delta{gap:8px}
+ .rowKey{gap:6px}
+ .ticks span:nth-child(even):not(:last-child),.ticks span:nth-child(11){font-size:0}
+}
+@container primary (max-width:880px){
+ #tools .tools{flex:1;min-width:315px}
+ #tools .searchbox{flex:1}
+ .tabs small{display:none}
+ .cols{grid-template-columns:1.05fr 1.5fr 16% 16% 35px}
+ .labels>span:last-child,.editCell span{display:none}
+ .inkTools{gap:10px}
+ .inkTools .key{padding-left:10px}
+}
+@container primary (max-width:720px){
+ .key #interval{display:none}
+ .labels{font-size:11px}
+}
+}
+@media(max-width:1199px){
+ .intro{margin-bottom:6px}
+ .scope{margin-right:auto}
+}
+@media(min-width:681px) and (max-width:799px){
+ .scope .btn{padding:0 7px;gap:5px;font-size:12px}
+ .scope #siteBtn span{max-width:112px}
+}
+@media(max-width:560px){
+ .plotY{margin-left:0}
+ .context{display:none}
+ .sidebarToggle{width:69px;font-size:12px;padding:0 5px;gap:4px}
+ .scope{gap:5px}
+ .scope .btn{padding:0 4px;gap:3px;font-size:11px}
+ .scope .btn svg{width:11px}
+ #space .chartLine{font-size:11px}
+ #space h2,.suggestions h3{font-size:15px}
+ #space .choiceSet button{font-size:11px}
+ #space .choiceSet{gap:9px}
+ #space #plane{height:248px}
+ #space .ticks span:nth-child(8){font-size:0}
+ #space .clearPins{font-size:12px;min-height:34px}
+}
+@media(max-width:380px){
+ .scope .btn svg:last-child,.tools .searchbox>svg{display:none}
+}
+@media(max-width:359px){
+ #fitSelection span{position:absolute;clip-path:inset(50%)}
+ .lineageActions :is(.quiet,.quietBtn){font-size:12px}
+ #lineageTree ul ul{margin-left:10px;padding-left:6px}
+}
+@media(max-height:760px){
+ .barcode{height:54px}
+ #primary .scrubber{margin-top:0}
+ #tools{padding-block:6px}
+}
+@media(max-height:560px){
+ #overview{max-height:calc(100svh - var(--controls) - var(--tools-height,0px) - 144px);overflow-y:auto;scrollbar-width:thin}
+}
+@container primary (580px < width <= 890px){
+ .barcodeToggle[aria-expanded=true] span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .barcodeToggle{justify-content:center;min-width:32px}
+}
+@container primary (max-width:580px){
+ figcaption>.row:first-child{width:100%;justify-content:space-between}
+}
+@container primary (max-width:340px){
+ .barcodeToggle{font-size:12px}
+ .barcodeToggle svg{display:none}
+ #tools .left,#tools .tabs{gap:5px}
+ .genePick{font-size:16px}
+ #tools .tabs button{font-size:12px}
+}
+/* The ribbon scrolls away. The single-item carousel travels with the charts. */
+.changeStrip{container:strip / inline-size;min-width:0;flex:none}
+#ribbon{grid-column:1/-1;grid-row:2}
+.changes{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  margin:16px 0 7px;gap:0 12px;border-block:1px solid var(--edge);min-height:50px}
+.changeMode{gap:12px;font-size:13px}
+.changeMode .pick{gap:7px}
+.changeMode small{font-size:12px;white-space:nowrap}
+.changeButtons{grid-column:3;grid-row:1;gap:0}
+.changeButtons .icon{color:#c6cdce;width:32px;height:34px}
+.changeButtons .icon:disabled{opacity:.32}
+.changes button:focus-visible{outline-offset:-2px}
+.changeClip{overflow:hidden;min-width:0;
+  mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.changeTrack{display:flex;align-items:center}
+.changeItem{display:flex;align-items:center;justify-content:center;gap:10px;flex:none;
+  font-size:14px;min-height:40px;white-space:nowrap;padding-inline:21px;position:relative}
+.changeItem:not(:first-child):before{content:'';width:1px;height:16px;background:#353a3d;position:absolute;left:0}
+.changeItem .join{gap:5px;font-weight:500}
+.changeItem .link{color:var(--soft);width:14px}
+.changeItem .gene,.changeItem .reading{font-size:12px;color:var(--soft)}
+.changeItem b{font-size:13px;flex:none}
+.changeItem .trend{display:flex;align-items:center;gap:4px}
+.changeEmpty{font-size:13px;color:var(--soft);padding-inline:18px;min-height:40px;display:flex;align-items:center}
+#spotlight .changes{grid-template-columns:minmax(0,1fr) auto;margin:0 0 10px;border-top:0;gap:0;padding-bottom:4px}
+#spotlight .changeClip{grid-row:2;grid-column:1/-1}
+#spotlight .changeButtons{grid-column:2}
+#spotlight .changeItem{width:100%;justify-content:start;font-size:16px;gap:9px;padding-inline:16px}
+#spotlight .changeItem b{margin-left:auto;font-size:15px}
+@container strip (max-width:680px){
+ .changes{grid-template-columns:minmax(0,1fr) auto;gap:0;margin:11px 0 4px;padding:3px 0}
+ .changeClip{grid-column:1/-1;grid-row:2}
+ .changeButtons{grid-column:2}
+ .changeButtons .icon{width:34px;height:34px}
+ .changeMode{gap:10px}
+ .changeItem{min-height:37px}
+}
+@container strip (max-width:435px){
+ .changeItem .reading{display:none}
+}
+@container strip (max-width:394px){
+ .changeMode{font-size:12px;gap:7px}
+ .changeMode small{font-size:11px}
+}
+@container strip (max-width:365px){
+ #spotlight .changeItem,.changeItem{font-size:14px;gap:6px;padding-inline:16px}
+ #spotlight .changeItem b{font-size:14px}
+}
+@container strip (max-width:335px){
+ .changeButtons .icon{width:30px}
+ .changeMode .pick{gap:3px}
+}
+@container strip (max-width:315px){
+ .changeItem .gene{display:none}
+}
+footer{background:var(--layer);border-top:1px solid var(--edge);color:var(--soft);
+  padding:32px 0 calc(32px + env(safe-area-inset-bottom));font-size:14px}
+footer .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:24px 48px}
+footer .signature{display:grid;gap:8px}
+footer .signature p:last-child{margin-top:8px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a{color:inherit;text-decoration:none;transition:color .14s}
+footer .wordmark{font:400 18px/1.4 var(--serif);letter-spacing:-.02em;color:var(--paper);justify-self:start}
+footer a:active,footer a:focus-visible{color:var(--warm)}
+@media(max-width:767px){
+ footer .wrap{flex-direction:column;align-items:start}
+ footer nav a{display:flex;align-items:center;min-height:32px}
+}
+@media(hover:hover) and (pointer:fine){
+ .changeItem:hover .join,footer a:hover{color:var(--warm)}
+ .changeButtons .icon:hover:enabled{color:var(--paper)}
+}
+@media(prefers-reduced-motion:reduce){#stage *,dialog *,footer a{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<footer>
+  <div class="wrap">
+    <div class="signature">
+      <a class="wordmark" href="https://lung.fish/" target="_blank" rel="noreferrer">Lungfish</a>
+      <p>Seeing the invisible. Informing action.</p>
+      <p>© 2026 Lungfish</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://lung.fish/faqs/" target="_blank" rel="noreferrer">FAQ</a>
+      <a href="https://lung.fish/legal/accessibility-statement/" target="_blank" rel="noreferrer">Accessibility Statement</a>
+      <a href="https://lung.fish/legal/legal-disclaimers/" target="_blank" rel="noreferrer">Legal Disclaimers</a>
+      <a href="https://lung.fish/legal/privacy-policy/" target="_blank" rel="noreferrer">Privacy Policy</a>
+      <a href="https://lung.fish/legal/terms-and-conditions/" target="_blank" rel="noreferrer">Website Terms of Use</a>
+    </nav>
+  </div>
+</footer>
+<div id="tip" hidden role="tooltip"></div>
+<dialog id="panel" aria-labelledby="dialogTitle"></dialog>
+<script>
+'use strict'
+const logo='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'
+const $=selector=>document.querySelector(selector)
+const fmt=n=>n.toLocaleString('en-US')
+const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n))
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+const pick=(values,n)=>values[Math.floor(noise(n)*values.length)]
+function noise(n){
+  const v=Math.sin(n*73.725+2.318)*46571.59
+  return v-Math.floor(v)
+}
+const paths={
+  branch:'M4 3h5v5H4zM15 9h5v5h-5zM15 17h5v5h-5zM6.5 8v9.5q0 2 2 2H15M6.5 11.5H15',
+  pause:'M9 5v14m6-14v14',play:'M7 4v16l12-8z',
+  barcode:'M3 5v14M6 5v14M10 5v14M12 5v14M17 5v14M21 5v14',
+  jump:'M12 3v18m-7-7 7 7 7-7',
+  search:'M19 10.5a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 5 5',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v5m0-9v.3',
+  site:'M19.5 10C19.5 15 12 22 12 22S4.5 15 4.5 10a7.5 7.5 0 1 1 15 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  date:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
+  left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',down:'m6 9 6 6 6-6',
+  back:'M20 12H4m7-7-7 7 7 7',go:'M4 12h16m-7-7 7 7-7 7',
+  close:'M6 6l12 12M6 18 18 6',upward:'M3 17l6-6 4 4 8-9m-7 0h7v7',
+  downward:'M3 7l6 6 4-4 8 9m-7 0h7v-7',plus:'M4 12h16M12 4v16',minus:'M4 12h16'
+}
+const icon=(name,size=16)=>`<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24"
+  fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+const link=`<svg class="link" width="18" height="10" viewBox="0 0 18 10" aria-label="linked to" role="img">
+  <path d="M3 5h12" stroke="currentColor"/><circle cx="3" cy="5" r="2.3" fill="currentColor"/>
+  <circle cx="15" cy="5" r="2.3" fill="currentColor"/></svg>`
+const iconButton=(cmd,symbol,label,disabled=false)=>`<button class="icon" data-act="${cmd}" aria-label="${label}"
+  title="${label}" ${disabled?'disabled':''}>${icon(symbol,18)}</button>`
+
+// Fictional display fixtures. Coordinates, letter labels and history shapes are invented.
+const prefixes=['Alder','Briar','Cedar','Elm','Larch','Rowan','Willow']
+const towns=['Bay','Bluff','Brook','Creek','Falls','Grove','Harbor','Heights','Lake','Mill','Point','Ridge']
+const siteNames=prefixes.flatMap(prefix=>towns.map(suffix=>`${prefix} ${suffix}`))
+const sites=siteNames.map((name,id)=>({name,id}))
+const weeks=Array.from({length:24},(_,t)=>new Date(2026,11,13-7*(23-t)))
+const latest=weeks.length-1
+const date=t=>weeks[t]?.toLocaleDateString('en-US',{month:'short',day:'numeric'})||''
+const entire=sites.map(s=>s.id)
+const aa='AEFGHIKLMNPQRSTVY'
+const singles=[],motifs=[],catalog=[]
+const templates=[
+  [2,2,3,4,5,7,9,12,14,17,19,24,30,37,44,50,58,62,69,76,81,86,90,94],
+  [0,0,0,0,0,0,0,0,.1,.2,.3,.2,.4,.3,.4,.5,1,2,4,9,23,49,77,97],
+  [82,84,83,80,77,73,66,60,57,49,46,44,36,35,28,21,16,14,13,11,10,9,6,3],
+  [0,.2,.1,0,0,0,0,0,.1,0,.3,.4,1,1.2,1.4,2,2.7,3.5,5,6,9,10,11,13],
+  [0,0,0,.1,.3,.3,.8,2,2.5,4,6,10,13,16,21,31,40,58,74,90,97,99,99.2,99.3],
+  [0,0,0,.1,.5,1,2,2,1,1,.7,.1,0,0,0,0,.2,1,4,7,12,15,13,7]
+]
+function cameo(seed){
+  const start=noise(seed+3)<.42?latest-Math.floor(noise(seed+4)*4):Math.floor(noise(seed+40)*27)-3
+  const life=2+Math.floor(noise(seed+17)*7)
+  const size=.08+noise(seed+900)**3*1.8
+  return weeks.map((_,t)=>{
+    if(t<start || t>=start+life) return 0
+    return size*(.25+.75*noise(seed*51+t))
+  })
+}
+function register(item){
+  item.id=catalog.length
+  item.series=cameo(10000+item.id*19)
+  catalog.push(item)
+  return item
+}
+// Rounded display spans for a SARS-CoV-2 schematic, not reference annotations.
+// The final column sets the fictional visual density independently of gene length.
+const layout=[
+  ['5′ UTR','5′ UTR',.26,8],
+  ['ORF1ab','ORF1ab',21.3,154],
+  ['S','Spike',3.82,209],
+  ['3a','ORF3a',.84,32],
+  ['E','Envelope',.25,0],
+  ['M','Membrane',.72,20],
+  ['6','ORF6',.19,0],
+  ['7a','ORF7a',.36,7],
+  ['7b','ORF7b',.13,0],
+  ['8','ORF8',.41,13],
+  ['N','Nucleocapsid',1.28,82],
+  ['3′ UTR','3′ UTR',.34,6]
+]
+let span=0
+const genes=layout.map(([code,name,width,count],index)=>{
+  const start=span
+  span+=Math.round(width*1000)
+  return {index,name,code,width,count,start,end:span,nt:name.endsWith('UTR')}
+})
+const percent=n=>100*n/span
+const geneTitle=g=>g.name===g.code || g.name.startsWith('ORF')?g.name:`${g.name} (${g.code})`
+const boundsOf=g=>[g.start,g.end]
+const geneAt=x=>genes.find(g=>x<g.end)||genes.at(-1)
+const exactGene=b=>genes.find(g=>g.start===b[0] && g.end===b[1])
+function membersOf(g){
+  const n=g.count
+  const local=[]
+  const occupied=new Set()
+  const batches=Math.ceil(n/15)
+  const room=Math.floor((g.end-g.start-3)/3)
+  for(let k=0;k<n;k++){
+    const seed=g.index*1009+k
+    const part=k%batches
+    const anchor=noise(g.index*87+part)
+    const spread=12+noise(23*part+g.index)*Math.min(110,room/6)
+    let slot=Math.floor(anchor*(room-spread)+noise(seed+100)*spread)
+    while(occupied.has(slot)) slot=(slot+1)%room
+    occupied.add(slot)
+    const pos=g.start+slot*3+1
+    const alphabet=g.nt?'ACGT':aa
+    const from=pick(alphabet,seed+24)
+    const to=pick(alphabet.replace(from,''),seed+81)
+    const label=g.nt?`${pos}${from}→${to}`:`${from}${Math.ceil((pos-g.start)/3)}${to}`
+    const item=register({gene:g,name:label,pos,end:pos,nt:g.nt,related:[]})
+    singles.push(item)
+    local.push(item)
+  }
+  return local.sort((a,b)=>a.pos-b.pos)
+}
+function makeIsland(g){
+  const local=membersOf(g)
+  for(let k=0;k<local.length-1;k++){
+    if(noise(k+74*g.index)<.1) continue
+    const length=pick([2,2,2,2,3,3,4,5,6],k*18+g.index)
+    const parts=local.slice(k,k+length).filter(p=>p.pos-local[k].pos<95)
+    if(parts.length<2) continue
+    const motif=register({
+      name:parts.map(p=>p.name).join(' + '),parts,nt:g.nt,gene:g,
+      pos:parts[0].pos,end:parts.at(-1).end
+    })
+    motifs.push(motif)
+    for(const member of parts) member.related.push(motif)
+  }
+}
+genes.forEach(makeIsland)
+templates.forEach((series,i)=>{
+  const item=i<4?singles[Math.floor(singles.length*[.28,.72,.44,.84][i])]:motifs[i*47]
+  item.series=series
+})
+for(const item of singles){
+  item.series=item.series.map((value,t)=>{
+    const shared=Math.max(0,...item.related.map(r=>r.series[t]))
+    const extra=Math.min(100-shared,shared)*noise(item.id)*.28
+    return Math.max(value,shared+extra)
+  })
+}
+
+let selected=entire
+let draft,drag
+const scopeName=()=>selected.length===sites.length?`All ${sites.length} sites`:
+  selected.length===1?sites[selected[0]].name:`${selected.length} sites`
+const rate=v=>v.why||(!v.hits?'0%':`${Number(v.pct.toFixed(v.pct<1?2:1))}%`)
+const digits=n=>Number(n.toFixed(Math.abs(n)<1?2:1))
+const sign=n=>n>0?'+':n<0?'−':''
+const change=n=>`${sign(n)}${Math.abs(digits(n))} pp`
+const tint=n=>n>0?'rise':n<0?'fall':''
+const kind=item=>item.parts?'Motif':item.nt?'Nucleotide substitution':'Amino acid substitution'
+const range=item=>item.pos===item.end?fmt(item.pos):`${fmt(item.pos)}–${fmt(item.end)}`
+const kb=x=>(x/1000).toFixed(2)
+const coords=b=>`${kb(b[0])}–${kb(b[1])} kb`
+function nameHTML(item,full=false,linked=true){
+  if(!item.parts) return escapeText(item.name)
+  const parts=full?item.parts:item.parts.slice(0,2)
+  const wrap=p=>full?`<button data-act="item:${p.id}">${p.name}</button>`:`<span>${p.name}</span>`
+  const extra=item.parts.length-parts.length
+  return parts.map(wrap).join(linked?link:' + ')+(extra?`<span class="more">+${extra}</span>`:'')
+}
+function windowHTML(bounds){
+  const [start,end]=bounds
+  return `<div class="window" data-grip="move" tabindex="0" role="slider" aria-label="Move selected region"
+    style="left:${percent(start)}%;width:${percent(end-start)}%">
+    <span class="handle" tabindex="0" role="slider" aria-label="Start of region" data-grip="start"></span>
+    <span class="handle" tabindex="0" role="slider" aria-label="End of region" data-grip="end"></span>
+  </div>`
+}
+function matched(items){
+  if(lineageSelection) items=items.filter(inLineageSelection)
+  const q=(page.query||'').trim().toLowerCase()
+  if(!q) return items
+  const num=q.replaceAll(',','').match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/)
+  if(num) return items.filter(i=>i.pos<=Number(num[2]||num[1]) && i.end>=Number(num[1]))
+  const terms=q.split(/[+\s,]+/).filter(Boolean)
+  return items.filter(i=>terms.every(s=>{
+    if(s===i.gene.code.toLowerCase() || i.gene.name.toLowerCase().startsWith(s)) return true
+    return s.length>1 && i.name.toLowerCase().includes(s)
+  }))
+}
+const panel=$('#panel')
+const tip=$('#tip')
+function dialog(title,body){
+  tip.hidden=true
+  panel.innerHTML=`<div class="heading between"><h2 id="dialogTitle">${title}</h2>
+    ${iconButton('close','close','Close')}</div>${body}`
+  if(!panel.open) panel.showModal()
+}
+function openSites(){
+  panel.className=""
+  draft=new Set(selected)
+  dialog('Sites',`<label class="searchbox small">${icon('search',17)}
+    <input id="placeQuery" type="search" autocomplete="off" placeholder="Find a site" aria-label="Search sites" autofocus></label>
+    <div class="between" style="margin-top:12px">
+      <span class="quiet" id="count"></span><div class="row"><button data-act="selectAll" class="quietBtn">Select all</button>
+      <button data-act="none" class="quietBtn">Clear</button></div></div>
+    <div id="places"></div>
+    <div class="dialogFoot between"><button class="quietBtn" data-act="close">Cancel</button>
+      <button class="btn primary" data-act="apply">Apply</button></div>`)
+  placeRows()
+}
+function placeRows(){
+  const q=$('#placeQuery').value.trim().toLowerCase()
+  const matching=sites.filter(s=>s.name.toLowerCase().includes(q))
+  const rows=matching.map(s=>`<label class="site"><input type="checkbox" data-site="${s.id}">${s.name}</label>`)
+  $('#places').innerHTML=rows.join('')||'<p>No matching sites.</p>'
+  $('#places').scrollTop=0
+  syncSites()
+}
+function syncSites(){
+  panel.querySelectorAll('[data-site]').forEach(el=>el.checked=draft.has(+el.dataset.site))
+  $('#count').textContent=`${draft.size} of ${sites.length} selected`
+  $('[data-act="apply"]').disabled=!draft.size
+}
+
+// Only leaves are selectable identities. The branch checkboxes act on their descendants.
+const lineageNodes=new Map()
+function lineageNode(name,children=[]){
+  const members=children.length?children.flatMap(child=>child.members):[name]
+  const node={name,children,members}
+  lineageNodes.set(name,node)
+  return node
+}
+function family(name,sizes){
+  return lineageNode(name,sizes.map((size,i)=>{
+    const branch=`${name}.${i+1}`
+    return lineageNode(branch,Array.from({length:size},(_,j)=>lineageNode(`${branch}.${j+1}`)))
+  }))
+}
+const families=[family('EX-A',[6,6,6,6]),family('EX-B',[4,4,4]),family('EX-C',[4,4,4,5])]
+const allLineages=families.flatMap(node=>node.members)
+
+// Canned reference cards keyed by fictional catalog IDs, independent of observed counts.
+// Exclusivity and its basis are explicit labels, never inferred from the visible subset.
+function exampleReferences(){
+  const [a,b,c]=families.map(node=>node.members)
+  const shared=[...a,...b.slice(0,8),...c.slice(0,6)]
+  const cards=new Map()
+  function assign(ids,present,basis=''){
+    for(const id of ids) cards.set(id,{present,basis})
+  }
+  assign([389,583,419,405,475,307],shared)
+  assign([407,309,473],b)
+  assign([606],['EX-B.1.2'],'Whole motif')
+  assign([375],['EX-A.3.1'],'Mutation')
+  assign([500,332],['EX-C.2.1'],'Mutation')
+  assign([643],['EX-C.2.1'],'Both constituents')
+  assign([410,438,549],[])
+
+  const samples=[a,b,c,a.slice(0,6),b.slice(4),c.slice(8),[...a.slice(6),...b.slice(0,4)]]
+  const fixed=new Set(cards.keys())
+  for(const motif of motifs){
+    if(motif.id%5===0 || motif.parts.some(p=>fixed.has(p.id))) continue
+    const present=samples[motif.id%samples.length]
+    assign([motif.id],present)
+    for(const part of motif.parts){
+      const previous=cards.get(part.id)?.present||[]
+      assign([part.id],[...new Set([...previous,...present])])
+    }
+  }
+  return cards
+}
+const references=exampleReferences()
+let lineageSelection=null,lineageDraft
+function inLineageSelection(item){
+  return !lineageSelection || references.get(item.id)?.present.some(name=>lineageSelection.has(name))
+}
+function lineageLabel(){
+  if(!lineageSelection) return 'All lineages'
+  if(lineageSelection.size===1) return [...lineageSelection][0]
+  return `${lineageSelection.size} lineages`
+}
+function openLineages(source,itemId=active){
+  const node=lineageNodes.get(source)
+  const item=node && catalog[itemId]
+  const preset=node?.members.filter(name=>references.get(item.id).present.includes(name))
+  lineageDraft=new Set(preset||lineageSelection||allLineages)
+  const context=node?`${source} · ${item.name}`:'Matches any selected reference lineage. Wastewater frequencies stay the same.'
+  panel.className='lineages'
+  dialog('Pango lineages',`<p class="notice">${context}</p>
+    <label class="searchbox small">${icon('search',17)}
+      <input id="lineageQuery" type="search" autocomplete="off" placeholder="Find a lineage or branch"
+        aria-label="Find a lineage or branch" ${desktop.matches?'autofocus':''}></label>
+    <div class="between lineageActions">
+      <span id="lineageCount" class="quiet" role="status"></span>
+      <div class="row"><button class="quietBtn" data-act="allLineages">Select all</button>
+        <button class="quietBtn" data-act="clearLineages">Clear</button></div>
+    </div>
+    <div id="lineageTree"></div>
+    <div class="between dialogFoot"><button class="quietBtn" data-act="close">Cancel</button>
+      <button class="btn primary" data-act="applyLineages"></button></div>`)
+  renderLineageTree(source || (lineageDraft.size===1?lineageLabel():undefined))
+}
+function renderLineageTree(source){
+  const q=$('#lineageQuery').value.trim().toUpperCase()
+  function row({name,children,members}){
+    if(q && !members.some(member=>member.includes(q))) return ''
+    const open=q?name===q || !name.includes(q):source===name || source?.startsWith(name+'.')
+    const toggle=children.length?`<button class="icon branchToggle" aria-label="Toggle ${name}"
+      data-branch="${name}" aria-expanded="${!!open}">${icon('right',15)}</button>`:''
+    const nested=children.length?`<ul ${open?'':'hidden'}>${children.map(row).join('')}</ul>`:''
+    return `<li><div class="branchRow ${toggle?'':'leaf'}">${toggle}
+      <label class="row"><input type="checkbox" data-lineage="${name}" aria-label="${name}">
+        ${name}<small></small></label></div>${nested}</li>`
+  }
+  const rows=families.map(row).join('')
+  const tree=$('#lineageTree')
+  tree.innerHTML=rows?`<ul>${rows}</ul>`:'<p class="notice">No matching lineages.</p>'
+  tree.scrollTop=0
+  syncLineages()
+  if(source) $(`[data-lineage="${source}"]`).scrollIntoView({block:'nearest'})
+}
+function syncLineages(){
+  for(const box of panel.querySelectorAll('[data-lineage]')){
+    const {members}=lineageNodes.get(box.dataset.lineage)
+    const n=members.filter(name=>lineageDraft.has(name)).length
+    box.checked=n===members.length
+    box.indeterminate=n>0 && !box.checked
+    if(members.length>1) box.nextElementSibling.textContent=box.indeterminate?`${n} of ${members.length}`:members.length
+  }
+  const count=lineageDraft.size
+  $('#lineageCount').textContent=`${count} of ${allLineages.length} selected`
+  const apply=$('[data-act="applyLineages"]')
+  apply.disabled=!count
+  apply.textContent=count===allLineages.length?'Apply all lineages':`Apply ${count} lineage${count===1?'':'s'}`
+}
+function applyLineages(){
+  panel.close()
+  const current=lineageSelection||new Set(allLineages)
+  if(current.size===lineageDraft.size && [...current].every(name=>lineageDraft.has(name))) return
+  lineageSelection=lineageDraft.size===allLineages.length?null:lineageDraft
+  const offset=$('aside')?.scrollTop||0
+  if(active!==null && !inLineageSelection(catalog[active])) active=null
+  page.start=0
+  chartOrigin=null
+  $('.title').outerHTML=scope()
+  renderResults()
+  syncOverview()
+  if(active===null) showResultsStart()
+  else $('aside').scrollTop=offset
+  $('#lineageBtn').focus({preventScroll:true})
+}
+const stage=$('#stage')
+paths.note='M14 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9M9 15l4-1 9-9-3-3-9 9-1 4z'
+paths.pin='M8 3h8m-7 0-1 8-3 3v1h14v-1l-3-3-1-8m-3 12v6'
+paths.more='M4 5h16M4 12h16M4 19h16'
+const page={bounds:boundsOf(genes[2]),kind:'All',query:'',filter:'Any annotation',order:'Change (pp)',start:0}
+// Sixteen 50px rows fill the detail pane even at its 800px maximum.
+const pageSizes=[16,25,50,100,'All']
+let size=25
+const desktop=matchMedia('(min-width:1060px)')
+let sidebarVisible=true
+const chartsVisible=()=>!desktop.matches || sidebarVisible
+let chartOrigin=null
+let barcodeVisible=true
+let active=null
+let parentRow=null
+let reviewer=true
+let earlier=10,later=11
+let paired=[],records=[]
+const today=(t,d)=>new Date(2026,11,13-(11-t)*14-13+d)
+const day=t=>t.toLocaleDateString('en-US',{month:'short',day:'numeric'})
+const periods=Array.from({length:12},(_,i)=>i)
+const windowLabels=periods.map(t=>{
+  const start=today(t,0),end=today(t,13)
+  return `${day(start)}–${start.getMonth()===end.getMonth()?end.getDate():day(end)}`
+})
+const windowName=t=>windowLabels[t]
+// Dates are independent fictional visits, not a regularly sampled weekly series.
+const visits=sites.map(({id})=>periods.map(t=>{
+  const seed=637*id+29*t
+  if(noise(seed+7)<.24) return []
+  const days=Array.from({length:14},(_,i)=>i)
+  return days.filter(d=>noise(seed+d+45)<.09+noise(seed+22)*.23)
+}))
+function reporting(t,ids=selected){
+  return ids.filter(id=>visits[id][t].length)
+}
+function inBoth(a,b){
+  return reporting(a).filter(id=>visits[id][b].length)
+}
+function eligible(item,t,id){
+  return !item.parts || (item.id+id+t)%13!==0
+}
+function cohort(item,a=earlier,b=later,ids=paired){
+  if(!item.parts) return ids
+  return ids.filter(id=>eligible(item,a,id) && eligible(item,b,id))
+}
+const gap={why:'No report',kind:'absent'}
+const limited={why:'No joint coverage',kind:'limited'}
+const unmatched={why:'No shared sites',kind:'limited'}
+function reading(item,t,ids){
+  if(!ids.length) return limited
+  const level=item.series[t*2+1]
+  let hits=0,total=0
+  for(const id of ids){
+    const depth=visits[id][t].length*(item.parts?1600:3000)
+    const variation=noise(id*214+item.gene.index)-.5
+    const fixture=level+Math.min(level,100-level)*variation
+    hits+=Math.round(depth*fixture/100)
+    total+=depth
+  }
+  if(!total) return gap
+  return {hits,total,pct:100*hits/total,kind:hits?'value':'zero'}
+}
+function individual(item,t,ids){
+  const reports=reporting(t,ids)
+  if(!reports.length) return gap
+  return reading(item,t,reports.filter(id=>eligible(item,t,id)))
+}
+function refresh(){
+  paired=inBoth(earlier,later)
+  records=catalog.map(item=>{
+    const ids=cohort(item)
+    const a=reading(item,earlier,ids),b=reading(item,later,ids)
+    const diff=ids.length?b.pct-a.pct:null
+    return {item,a,b,diff}
+  })
+}
+const fields=['Chronic infection association','Reversion','Cryptic lineage association','T-cell response','B-cell response']
+const statuses=['Not reviewed','Needs review','Reviewed']
+const annotations=new Map()
+const blank=()=>({status:statuses[0],fields:fields.map(()=>'Unassessed'),note:''})
+function example(item,status,note){
+  annotations.set(item.id,{...blank(),status,note})
+}
+function seedNotes(){
+  const samples=records.filter(r=>r.item.gene.code==='S')
+  for(const motif of [false,true]){
+    const group=samples.filter(r=>!!r.item.parts===motif)
+    group.sort(byMagnitude)
+    example(group[1].item,'Needs review','Check the source before assigning an association.')
+    example(group[4].item,'Reviewed','Display example only. No associations assessed.')
+  }
+}
+function passesFilter(item){
+  const a=annotations.get(item.id)
+  if(page.filter==='Any annotation') return true
+  if(page.filter==='Unannotated') return !a
+  if(!a) return false
+  if(page.filter==='Has notes') return !!a.note
+  if(page.filter==='Annotated') return true
+  return page.filter===a.status || a.fields[fields.indexOf(page.filter)]==='Yes'
+}
+function picker(id,options,value,label,css='',display=value){
+  const rows=options.map((v,i)=>`<option value="${i}" ${v===value?'selected':''}>${escapeText(v)}</option>`)
+  return `<label class="pick ${css}"><span>${escapeText(display)}</span>${icon('down',14)}
+    <select id="${id}" aria-label="${label}">${rows.join('')}</select></label>`
+}
+const geneOptions=['Whole genome',...genes.map(geneTitle)]
+const filters=['Any annotation','Annotated','Unannotated','Needs review','Reviewed','Has notes',...fields]
+const orders=['Change (pp)','Rising first','Falling first']
+function region(){
+  const g=exactGene(page.bounds)
+  if(g) return geneTitle(g)
+  return page.bounds[1]-page.bounds[0]===span?'Whole genome':coords(page.bounds)
+}
+function header(){
+  const mode=reviewer?'Reviewer':'Viewer'
+  return `<header><div class="wrap between">
+    <div class="row"><span class="brand"><img src="data:image/png;base64,${logo}" alt="">Lungfish</span>
+      <span class="context">Wastewater</span></div>
+    <div class="row headTools">
+      <button class="quietBtn sim" data-act="info">${icon('info',14)}Simulated data</button>
+      ${picker('mode',['Reviewer','Viewer'],mode,'Preview permission level','quiet')}
+    </div></div></header>`
+}
+function sidebarLabel(){
+  return `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+    stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <rect x="1.5" y="3" width="17" height="14" rx="2"/><path d="M12 3v14"/>
+    <path d="${sidebarVisible?'M6 7l3 3-3 3':'M9 7l-3 3 3 3'}"/></svg>
+    <span>${sidebarVisible?'Hide':'Show'} sidebar</span>`
+}
+function scope(){
+  const action=desktop.matches
+    ?`data-act="sidebar" aria-expanded="${sidebarVisible}"`
+    :'data-act="jump"'
+  return `<div class="row title">
+    <div class="row scope">
+      <button class="btn" id="siteBtn" data-act="sites">${icon('site')}<span>${scopeName()}</span>${icon('down',13)}</button>
+      <button class="btn" id="timeBtn" data-act="time">${icon('date')}<span>${windowName(earlier)}</span>
+        ${icon('go',14)}<span>${windowName(later)}</span>${icon('down',13)}</button>
+      <button class="btn ${lineageSelection?'filtered':''}" id="lineageBtn" data-act="lineages"
+        aria-haspopup="dialog" aria-label="Pango lineages: ${lineageLabel()}">
+        ${icon('branch')}<span>${lineageLabel()}</span>${icon('down',13)}</button>
+    </div>
+    <button class="btn sidebarToggle" ${action} aria-controls="space">
+      ${desktop.matches?sidebarLabel():'<span>Charts</span>'+icon('jump',14)}</button>
+  </div>`
+}
+function scrubber(id='scrub'){
+  const distance=later-earlier
+  const last=periods.at(-1)-distance
+  const ticks=periods.map(t=>`<span>${day(today(t,0))}</span>`)
+  return `<div class="scrubber row">
+    ${iconButton('older','left','Move both windows earlier',!earlier)}
+    <div class="rail" style="--distance:${distance}">
+      <div class="ticks between" aria-hidden="true">${ticks.join('')}</div>
+      <input id="${id}" type="range" min="0" max="${last}" step="1" value="${earlier}"
+        aria-label="Move both comparison windows" ${last?'':'disabled'}>
+    </div>
+    ${iconButton('newer','right','Move both windows later',later===periods.at(-1))}
+  </div>`
+}
+function syncScrubber(){
+  for(const rail of stage.querySelectorAll('.scrubber')){
+    const slider=rail.querySelector('input')
+    slider.value=earlier
+    slider.setAttribute('aria-valuetext',`${windowName(earlier)} versus ${windowName(later)}`)
+    rail.querySelector('[data-act="older"]').disabled=earlier===0
+    rail.querySelector('[data-act="newer"]').disabled=later===periods.at(-1)
+    const ticks=rail.querySelector('.ticks')
+    ticks.querySelector('.early')?.classList.remove('early')
+    ticks.querySelector('.late')?.classList.remove('late')
+    ticks.children[earlier].classList.add('early')
+    ticks.children[later].classList.add('late')
+  }
+}
+function shiftPair(start){
+  if(start===earlier) return
+  const distance=later-earlier
+  earlier=clamp(start,0,periods.at(-1)-distance)
+  later=earlier+distance
+  refresh()
+  // Leave the same native range under the pointer for the entire drag.
+  $('.title').outerHTML=scope()
+  $('.tracks').closest('figure').outerHTML=overview()
+  renderResults()
+  syncOverview()
+}
+const grains=[50,100,200]
+const layers=['Overlay density & frequency','Stack density & frequency']
+let grain=100,layer=layers[0]
+let tiles=new Map()
+
+// Schematic display cells stay fixed while the selection pans or resizes.
+function tileStart(pos){
+  const g=geneAt(pos)
+  return g.start+Math.floor((pos-g.start)/grain)*grain
+}
+function drawInk(visible){
+  tiles=new Map()
+  const marks=[]
+  for(const item of singles){
+    if(!inLineageSelection(item)) continue
+    const {a,b,diff}=records[item.id]
+    if(!a.hits && !b.hits) continue
+    const show=visible.has(item.id)
+    const opacity=Math.min(.95,.24+Math.sqrt(Math.abs(diff))*.56)
+    marks.push(`<i data-mark="${item.id}" class="${tint(diff)} ${show?'':'dim'}"
+      style="left:${percent(item.pos)}%;opacity:${opacity}"></i>`)
+    if(!show) continue
+    const start=tileStart(item.pos)
+    if(!tiles.has(start)){
+      const end=Math.min(start+grain,item.gene.end)
+      tiles.set(start,{start,end,before:0,after:0,items:[]})
+    }
+    const tile=tiles.get(start)
+    if(a.hits) tile.before++
+    if(b.hits) tile.after++
+    tile.items.push(item)
+  }
+  const bands=Array.from(tiles.values(),densityBand)
+  $('.ink').innerHTML=bands.join('')+`<div class="strokes">${marks.join('')}</div>`
+}
+function densityBand({start,end,before,after}){
+  const net=after-before
+  const opacity=net?Math.min(.87,.22+Math.sqrt(Math.abs(net))*.16):.09
+  return `<i class="density ${tint(net)}"
+    style="left:${percent(start)}%;width:${percent(end-start)}%;opacity:${opacity}"></i>`
+}
+// Pack captions from the crowded end. Only text moves; the brackets keep genomic coordinates.
+function labelGenes(svg,width){
+  const compact=width<760
+  const step=compact?17:21
+  const angle=compact?-66:-50
+  const baseline=compact?31:25
+  let right=width-6
+  for(const g of genes.toReversed()){
+    const from=g.start*width/span,to=g.end*width/span
+    const center=(from+to)/2
+    const horizontal=g.index<2?width>=340:g.code==='S' && width>=800
+    const first=g.index===0
+    const x=horizontal?Math.min(center,right-22):Math.min(right,Math.max(24,center))
+    right=x-step
+    const pad=Math.min(.8,(to-from)/4)
+    const bracket=`M${from+pad} 5V9H${to-pad}V5`
+    const line=horizontal?'':`M${center} 9L${x} ${baseline-3}`
+    const anchor=horizontal?(first?'start':'middle'):'end'
+    const text=horizontal || g.name.startsWith('ORF')?geneTitle(g):g.code
+    const pos=`translate(${x} ${horizontal?22:baseline}) rotate(${horizontal?0:angle})`
+    const [left,w]=horizontal?(first?[-2,44]:[-34,68]):[-44,46]
+    const h=horizontal?22:15
+    svg.children[g.index].innerHTML=`<path d="${bracket}${line}"/>
+      <rect transform="${pos}" x="${left}" y="${-h/2}" width="${w}" height="${h}" rx="3"/>
+      <text transform="${pos}" text-anchor="${anchor}" dominant-baseline="central">${text}</text>`
+  }
+}
+const introVisibility=new IntersectionObserver(([entry])=>{
+  stage.classList.toggle('pastIntro',entry.boundingClientRect.bottom<=0)
+})
+// Stack the column headings below the controls even when the filters wrap.
+const overviewLayout=new ResizeObserver(entries=>{
+  for(const {target,contentRect,borderBoxSize} of entries){
+    if(target.matches('.genes')){
+      if(contentRect.width) labelGenes(target,contentRect.width)
+      continue
+    }
+    const name=target.id?`--${target.id}-height`:'--controls'
+    stage.style.setProperty(name,`${borderBoxSize[0].blockSize}px`)
+  }
+})
+function syncOverview(){
+  overviewLayout.disconnect()
+  for(const node of stage.querySelectorAll('.title,#overview,#tools,.genes')) overviewLayout.observe(node)
+  syncScrubber()
+  syncWindow()
+  syncJump()
+}
+function overview(){
+  const status=paired.length?`${paired.length} of ${selected.length} sites in both windows`:'No sites in both windows'
+  const split=layer===layers[1]
+  const selectedGene=exactGene(page.bounds)
+  return `<figure aria-label="Genome overview">
+    <figcaption class="between">
+      <div class="row">
+        <button class="quietBtn matched" data-act="sitesTimeline">${status}${icon('right',14)}</button>
+        <button class="quietBtn barcodeToggle" data-act="barcode" aria-expanded="${barcodeVisible}"
+          aria-controls="tracks inkTools" title="${barcodeVisible?'Hide':'Show'} barcode">
+          ${icon('barcode')}<span>${barcodeVisible?'Hide':'Show'} barcode</span></button>
+      </div>
+      <div class="inkTools row" id="inkTools">
+        ${picker('grain',grains,grain,'Density window size','quiet',`${grain} nt`)}
+        ${picker('layers',layers,layer,'Density and frequency display','quiet')}
+        <div class="key row"><span>Falling</span><span>Rising</span>
+          <span id="interval" class="hidePhone"><bdi></bdi>–<bdi></bdi>&nbsp;kb</span></div>
+      </div>
+    </figcaption>
+    <div id="tracks" class="tracks ${split?'separateBands':''}">
+      ${split?'<div class="bandLabels"><span>Density</span><span>Frequency</span></div>':''}
+      <div class="barcode"><div class="ink ${paired.length?'':'unreported'}"></div>
+        ${windowHTML(page.bounds)}</div>
+      <svg class="genes" role="group" aria-label="Select a gene or untranslated region">
+        ${genes.map(g=>`<g role="button" tabindex="0" data-act="gene:${g.index}"
+          aria-label="${geneTitle(g)}" aria-pressed="${selectedGene===g}"></g>`).join('')}
+      </svg>
+    </div>
+  </figure>`
+}
+function describeTile(e){
+  const bar=e.target.closest('.barcode')
+  if(!bar || drag || e.pointerType!=='mouse' || !paired.length){
+    tip.hidden=true
+    return
+  }
+  const pos=coord(bar.getBoundingClientRect(),e.clientX)
+  const tile=tiles.get(tileStart(pos))
+  if(!tile){
+    tip.hidden=true
+    return
+  }
+  const {start,end,before,after,items}=tile
+  const lines=[`${fmt(start+1)}–${fmt(end)} nt · ${geneAt(start).code}`,`Distinct mutations: ${before} → ${after}`]
+  const nearest=items.reduce((a,b)=>Math.abs(a.pos-pos)<Math.abs(b.pos-pos)?a:b)
+  lines.push(`Nearest: ${nearest.name}  ${diffText(records[nearest.id].diff)}`)
+  tip.textContent=lines.join('\n')
+  tip.hidden=false
+  const left=clamp(e.clientX+14,8,innerWidth-tip.offsetWidth-8)
+  tip.style.left=`${left}px`
+  tip.style.top=`${Math.max(6,bar.getBoundingClientRect().top-tip.offsetHeight-9)}px`
+}
+function byMagnitude(a,b){
+  return Math.abs(b.diff)-Math.abs(a.diff)
+}
+function sortResults(a,b){
+  if(a.diff===null || b.diff===null) return Number(a.diff===null)-Number(b.diff===null)
+  if(page.order===orders[1]) return b.diff-a.diff
+  if(page.order===orders[2]) return a.diff-b.diff
+  return byMagnitude(a,b)
+}
+function groupsInRegion(items){
+  const [lo,hi]=page.bounds
+  const hits=items.filter(i=>i.pos<hi && i.end>=lo)
+  return {All:hits,Mutations:hits.filter(i=>!i.parts),Motifs:hits.filter(i=>i.parts)}
+}
+function scoped(matches){
+  const filtered=matches.filter(passesFilter)
+  const visible=new Set()
+  for(const item of filtered){
+    if(page.kind!=='All' && !!item.parts!==(page.kind==='Motifs')) continue
+    for(const mark of item.parts||[item]) visible.add(mark.id)
+  }
+  drawInk(visible)
+  return groupsInRegion(filtered)
+}
+function tabs(groups){
+  return Object.keys(groups).map(k=>`<button data-act="tab:${k}" aria-pressed="${page.kind===k}">
+    ${k}<small>${groups[k].length}</small></button>`).join('')
+}
+function toolsBar(){
+  const custom=region()
+  const genes=geneOptions.includes(custom)?geneOptions:[...geneOptions,custom]
+  const filterClass=page.filter===filters[0]?'btn':'btn marked'
+  return `<div class="left row">${picker('gene',genes,custom,'Gene or whole genome','genePick')}
+    <div class="tabs row"></div></div>
+    <div class="tools">
+      <div class="searchbox small" role="search">${icon('search')}
+        <input type="search" id="query" value="${escapeText(page.query)}" placeholder="Search this region"
+          aria-label="Find a mutation or motif in this region" autocomplete="off" spellcheck="false">
+        <kbd ${page.query?'hidden':''}>/</kbd>
+        <button class="icon" data-act="clear" aria-label="Clear search" ${page.query?'':'hidden'}>${icon('close')}</button>
+      </div>
+      ${picker('filter',filters,page.filter,'Filter annotations',filterClass)}
+      ${picker('size',pageSizes,size,'Results per page','quiet',`${size} rows`)}
+    </div>`
+}
+const percentText=v=>v.why?'—':rate(v)
+const diffText=d=>d===null?'—':change(digits(d))
+function rowHTML({item,a,b,diff},max){
+  const id=item.id
+  const note=annotations.get(id)
+  const annotation=note?(note.status===statuses[0]?'Notes':note.status):'Add'
+  const hint=reviewer?note?'Edit annotation':'Add annotation':'View details'
+  const width=diff===null?0:Math.abs(diff)*49/max
+  const mark=width?`<i class="${tint(diff)}" style="width:max(1px,${width}%)"></i>`:''
+  const label=`${item.gene.name}, ${item.name}, ${diff===null?'no comparison':diffText(diff)}`
+  const gene=exactGene(page.bounds)?'':`<span class="place">${item.gene.code}</span>`
+  return `<div class="result cols ${active===id?'selected':''}" data-id="${id}">
+    <button data-act="item:${id}" aria-label="Inspect ${label}" aria-pressed="${active===id}">
+      <span class="rowKey">${gene}${nameHTML(item,false,!!b.hits)}</span>
+      <span class="delta"><span class="bar">${mark}</span>
+        <b class="${tint(diff)||'muted'}">${diffText(diff)}</b></span>
+      <span class="pair">${percentText(a)}</span><span class="pair">${percentText(b)}</span>
+    </button>
+    <div><button class="editCell ${note?'filled':''}" data-act="${reviewer?'annotate':'item'}:${id}"
+      title="${hint}" aria-label="${hint} for ${item.name}">${icon(reviewer?'note':'info',15)}
+      <span class="${note?'':'addLabel'}">${reviewer||note?annotation:'View'}</span></button></div>
+  </div>`
+}
+function rowsHTML(items){
+  const matches=items.map(i=>records[i.id]).sort(sortResults)
+  const count=matches.length
+  if(!count){
+    const filtered=page.query || page.filter!==filters[0]
+    return `<div class="empty">${filtered||lineageSelection?'No matches in this interval.':'No entries for this interval.'}
+      ${lineageSelection?'<button class="quietBtn" data-act="lineages">Change lineages</button>':''}
+      ${filtered?'<button class="quietBtn" data-act="resetFilters">Clear filters</button>':''}</div>`
+  }
+  if(page.start>=count) page.start=0
+  const max=matches.reduce((n,r)=>Math.max(n,Math.abs(r.diff)),.01)
+  const end=size==='All'?count:Math.min(page.start+size,count)
+  const rows=matches.slice(page.start,end).map(r=>rowHTML(r,max))
+  const message=!paired.length?'<p class="empty">No matched comparison. <button class="quietBtn" data-act="coverage">View individual site dates</button></p>':''
+  const heading=page.kind==='All'?'Mutation or motif':page.kind.slice(0,-1)
+  return `${message}<div class="labels cols"><span>${heading}</span>
+    ${picker('order',orders,page.order,'Order by frequency change')}
+    <span>${windowName(earlier)}</span><span>${windowName(later)}</span><span>Annotation</span>
+  </div>${rows.join('')}
+  <div class="between pages"><span class="quiet">${page.start+1}–${end} of ${count}</span>
+    <div class="row">${iconButton('prev','left','Previous results',!page.start)}
+      ${iconButton('next','right','Next results',end>=count)}</div></div>`
+}
+function timeline(item){
+  const observations=historyFor(item)
+  const max=Math.max(1,...observations.map(v=>Math.ceil(v.pct||0)))
+  const bars=observations.map((v,t)=>{
+    const name=t===earlier?'early':t===later?'late':''
+    const hint=`${windowName(t)} · ${rate(v)}`
+    const height=v.hits?`style="height:${100*v.pct/max}%"`:''
+    return `<button data-act="period:${t}" class="${name} ${v.kind}" title="${hint}" aria-label="${hint}">
+      <i ${height}></i></button>`
+  })
+  return `<figure class="timeline">
+    <figcaption class="between"><span>14-day windows</span><span>0–${max}%</span></figcaption>
+    <div class="hist">${bars.join('')}</div><div class="histlabel between">
+      <span>${day(today(0,0))}</span><span>○ Zero · — No report · Stripes: unavailable</span>
+      <span>${day(today(11,13))}</span></div></figure>`
+}
+function historyFor(item){
+  const ids=cohort(item)
+  return periods.map(t=>{
+    if(!paired.length) return unmatched
+    if(t===earlier) return records[item.id].a
+    if(t===later) return records[item.id].b
+    return ids.length?individual(item,t,ids):limited
+  })
+}
+// A pin is an item identity. The pointer path lasts for a single gesture.
+const pins=new Set()
+const limits=[.5,2,5,20,100]
+const frequencyHint='Frequency is the share of eligible fragments supporting the mutation or motif. Both windows must be at or below the limit. Only the plot is zoomed; table rows are unchanged.'
+let limit=2,changeAxes=false,changeHistory=false
+let plotted=[],inScope=new Set(),lasso=null
+function spaceHTML(){
+  return `<div id="scatter">
+    <div class="between plotHead">
+      <h2>Compare frequencies</h2>
+      <div class="row choiceSet" aria-label="Plot axes">
+        <button data-act="endpoints">Earlier × later</button>
+        <button data-act="difference">Mean × change</button>
+      </div>
+    </div>
+    <div class="between chartLine">
+      <span id="plotSummary"></span>
+      <label class="row pick" title="${frequencyHint}">≤
+        <span id="limitText"></span>${icon('down',13)} of fragments per window
+        <select id="limit" aria-label="Maximum frequency in each window" aria-description="${frequencyHint}">
+          ${limits.map(v=>`<option value="${v}" ${v===limit?'selected':''}>${v}%</option>`).join('')}
+        </select>
+      </label>
+    </div>
+    <div class="between plotY">
+      <span id="yCaption"></span><button id="fitSelection" hidden></button>
+    </div>
+    <div id="plane">
+      <div id="axes" aria-hidden="true"></div>
+      <svg id="cloud" role="img" aria-label="Mutations and motifs. Drag a loop to pin or choose by name.">
+        <g id="dots"></g><path id="loop" fill-rule="evenodd"/>
+      </svg>
+    </div>
+    <div id="xCaption"></div>
+    <small id="scopeHint" hidden>Annotation filter applies to the table, not this plot.</small>
+    <div class="between chartLine keyLine">
+      <span>● Mutation &nbsp; ○ Motif</span><span id="plotDates"></span>
+    </div>
+    ${scrubber('plotScrub')}
+  </div>
+  <div id="pinShelf">
+    <div class="between plotHead">
+      <h2>Histories <small id="pinCount" aria-live="polite"></small></h2>
+      <button class="btn clearPins" data-act="clearPins">
+        Clear pins <kbd aria-hidden="true">Esc</kbd>
+      </button>
+    </div>
+    <div class="between chartLine">
+      <select id="byName" aria-label="Pin a mutation or motif by name"></select>
+      <div class="row choiceSet" aria-label="History values">
+        <button data-act="levels">Frequency</button>
+        <button data-act="steps">Change</button>
+      </div>
+    </div>
+    <div id="traces"></div>
+  </div>`
+}
+function drawSpace(items){
+  cancelLoop()
+  $('#limitText').textContent=`${limit}%`
+  $('#scopeHint').hidden=page.filter===filters[0]
+  inScope=new Set(items.map(item=>item.id))
+  const available=items.map(item=>records[item.id]).filter(r=>r.diff!==null)
+  plotted=available.filter(r=>Math.max(r.a.pct,r.b.pct)<=limit)
+  const missing=items.length-available.length
+  const count=`${plotted.length} of ${items.length}`
+  const origin=plotted.filter(r=>!r.a.hits && !r.b.hits).length
+  const note=missing?`${missing} unavailable`:`${origin} at (0, 0)`
+  $('#plotSummary').textContent=available.length && !plotted.length?'All points off scale':`${count} · ${note}`
+  $('#plotDates').textContent=`${windowName(earlier)} → ${windowName(later)}`
+  $('#dots').innerHTML=plotted.map(({item,diff})=>{
+    const shape=item.parts?'compound':'single'
+    return `<circle class="${shape} ${tint(diff)}" data-id="${item.id}" r="${item.parts?4:3}"/>`
+  }).join('')
+  const options=items.map(i=>`<option value="${i.id}">${i.gene.code} · ${i.name}</option>`)
+  $('#byName').innerHTML='<option value="">+ Pin by name</option>'+options.join('')
+  $('#byName').disabled=!items.length
+  movePoints(false)
+  drawPins()
+}
+function coordinates(r){
+  const x=changeAxes?(r.a.pct+r.b.pct)/2:r.a.pct
+  const y=changeAxes?(limit-r.diff)/2:limit-r.b.pct
+  return [x/limit,y/limit]
+}
+function movePoints(animate){
+  const ease=animate && !matchMedia('(prefers-reduced-motion: reduce)').matches
+  const marks=$('#dots').children
+  for(const [i,row] of plotted.entries()){
+    const [x,y]=coordinates(row)
+    const style=marks[i].style
+    style.transition=ease?'transform 280ms cubic-bezier(.77,0,.175,1)':'none'
+    style.transform=`translate(${100*x}%,${100*y}%)`
+  }
+  $('[data-act="endpoints"]').setAttribute('aria-pressed',!changeAxes)
+  $('[data-act="difference"]').setAttribute('aria-pressed',changeAxes)
+  $('#xCaption').textContent=changeAxes?'Mean of the two windows (%)':`${windowName(earlier)} (%)`
+  $('#yCaption').textContent=changeAxes?'Change (pp)':`${windowName(later)} (%)`
+  const grid=[0,.25,.5,.75,1].map(f=>{
+    const y=limit*(changeAxes?2*f-1:f)
+    return `<span class="tickX" style="left:${100*f}%"><b>${limit*f}</b></span>
+      <span class="tickY" style="bottom:${100*f}%"><b>${sign(changeAxes?y:0)}${Math.abs(y)}</b></span>`
+  })
+  const line=changeAxes?'M0 50H100':'M0 100L100 0'
+  $('#axes').innerHTML=grid.join('')+`<svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <path d="${line}" fill="none" stroke="#78848a" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`
+}
+function pointerPoint(event){
+  const box=$('#cloud').getBoundingClientRect()
+  const x=event.clientX-box.left,y=event.clientY-box.top
+  return {x,y,w:box.width,h:box.height}
+}
+function nearestPoint({x,y,w,h}){
+  let nearest,distance=12
+  for(const r of plotted){
+    const [u,v]=coordinates(r)
+    const d=Math.hypot(x-u*w,y-v*h)
+    if(d<=distance){
+      nearest=r
+      distance=d
+    }
+  }
+  return nearest
+}
+function startLoop(e){
+  if(!e.target.closest('#plane') || !e.isPrimary || e.button!==0 || lasso) return
+  $('#cloud').getAnimations({subtree:true}).forEach(a=>a.finish())
+  const {x,y}=pointerPoint(e)
+  lasso={id:e.pointerId,x,y,d:`M${x},${y}`,dragged:false}
+  $('#plane').setPointerCapture(e.pointerId)
+  tip.hidden=true
+}
+function traceLoop(e){
+  if(!e.target.closest('#plane')) return
+  const p=pointerPoint(e)
+  if(!lasso){
+    if(e.pointerType!=='mouse') return
+    const r=nearestPoint(p)
+    if(!r) return
+    tip.textContent=`${r.item.gene.code} · ${r.item.name}\n${rate(r.a)} → ${rate(r.b)}   ${diffText(r.diff)}`
+    tip.hidden=false
+    tip.style.left=clamp(e.clientX+14,8,innerWidth-tip.offsetWidth-8)+'px'
+    tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-12)+'px'
+    return
+  }
+  if(e.pointerId!==lasso.id || Math.hypot(p.x-lasso.x,p.y-lasso.y)<3) return
+  lasso.dragged=true
+  lasso.x=p.x
+  lasso.y=p.y
+  lasso.d+=` L${p.x},${p.y}`
+  $('#loop').setAttribute('d',lasso.d+' Z')
+}
+function cancelLoop(){
+  if(!lasso) return
+  const id=lasso.id
+  lasso=null
+  $('#loop')?.removeAttribute('d')
+  const plane=$('#plane')
+  if(plane?.hasPointerCapture(id)) plane.releasePointerCapture(id)
+}
+function finishLoop(e){
+  if(e.pointerId!==lasso?.id) return
+  if(e.type!=='pointerup') return cancelLoop()
+  const p=pointerPoint(e)
+  if(lasso.dragged){
+    const path=$('#loop')
+    for(const row of plotted){
+      const [x,y]=coordinates(row)
+      if(path.isPointInFill(new DOMPoint(x*p.w,y*p.h))) pins.add(row.item.id)
+    }
+  }else{
+    const row=nearestPoint(p)
+    if(row && !pins.delete(row.item.id)) pins.add(row.item.id)
+  }
+  cancelLoop()
+  pinsChanged()
+  if($('#historyList')) $('#historyList').scrollTop=0
+}
+
+function changeSeries(item){
+  const lag=later-earlier
+  return periods.map(t=>{
+    if(t<lag) return {kind:'blank',why:'No prior window'}
+    const ids=inBoth(t-lag,t)
+    if(!ids.length) return reporting(t).length && reporting(t-lag).length?unmatched:gap
+    const common=cohort(item,t-lag,t,ids)
+    if(!common.length) return limited
+    const value=reading(item,t,common).pct-reading(item,t-lag,common).pct
+    return {kind:value?'value':'zero',pct:value}
+  })
+}
+function pointLabel(value){
+  if(value.why) return value.why
+  return changeHistory?diffText(value.pct):rate(value)
+}
+function traceBar(v,t,max){
+  const highlight=t===earlier?'early':t===later?'late':''
+  const height=(changeHistory?50:100)*Math.abs(v.pct||0)/max
+  const hue=changeHistory?tint(v.pct):''
+  const state=`${v.kind} ${highlight} ${hue}`
+  const from=changeHistory && t>=later-earlier?`${windowName(t-(later-earlier))} → `:''
+  const title=`${from}${windowName(t)} · ${pointLabel(v)}`
+  return `<span class="${state}" data-step="${t}" title="${title}" data-value="${pointLabel(v)}">
+    <i ${height?`style="height:${height}%"`:''}></i></span>`
+}
+function historyRows(ids){
+  const rows=Array.from(ids,id=>{
+    const item=catalog[id]
+    const values=changeHistory?changeSeries(item):historyFor(item)
+    return {item,values}
+  })
+  const max=Math.max(0,...rows.flatMap(r=>r.values.map(v=>Math.abs(v.pct||0))))
+  return {rows,top:Math.max(.1,Math.ceil(max*10)/10)}
+}
+function sparkHTML(values,max){
+  return `<span class="spark ${changeHistory?'signed':''}">
+    ${values.map((v,t)=>traceBar(v,t,max)).join('')}
+  </span>`
+}
+function fitLimit({item,a,b,diff}){
+  if(diff===null || !inScope.has(item.id)) return
+  const peak=Math.max(a.pct,b.pct)
+  if(peak>limit) return limits.find(n=>n>=peak)
+}
+function historyReference(item,suggested){
+  const card=references.get(item.id)
+  if(!card?.basis) return ''
+  const lineage=card.present[0]
+  return `<button class="row historyReference" data-act="reference:${lineage}" aria-haspopup="dialog"
+    aria-label="${item.name} is lineage-defining for ${lineage}. Choose reference lineage">
+    ${suggested?'':'Lineage-defining:'}<span class="row">${lineage}${icon('right',12)}</span>
+  </button>`
+}
+function selectedMeta(item,values,name){
+  const r=records[item.id]
+  const fit=fitLimit(r)
+  let status=''
+  if(!inScope.has(item.id)) status='Outside scope'
+  else if(r.diff===null && !values[later].why) status='Unavailable'
+  else if(fit){
+    status=item.id===active?`<button class="fit" data-act="fit:${fit}"
+      title="Off scale: ${rate(r.a)} → ${rate(r.b)}">Show at ${fit}%</button>`:'Off scale'
+  }
+  return `<span class="traceName" title="${name}">${name}</span>
+    <span class="point">${pointLabel(values[later])}</span> <small>${status}</small>`
+}
+function suggestedMeta(item,name){
+  const delta=records[item.id].diff
+  const label=`${name}, ${diffText(delta)}`
+  return `<button class="suggestItem" data-act="suggest:${item.id}" aria-label="Inspect ${label}" title="${label}">
+      <span class="join">${nameHTML(item)}</span>
+    </button>
+    <div class="between"><b class="${tint(delta)}">${diffText(delta)}</b>${historyReference(item,true)}</div>`
+}
+function historyRow({item,values},max,suggested){
+  const name=`${item.gene.code} · ${item.name}`
+  const pinned=pins.has(item.id)
+  const group=suggested?'suggestion':item.id===active?'trace inspected':'trace'
+  return `<div class="historyRow ${group}" data-id="${item.id}">
+    <div class="meta">${suggested?suggestedMeta(item,name):selectedMeta(item,values,name)}</div>
+    ${sparkHTML(values,max)}
+    <button class="icon" data-act="${pinned?'unpin':'pin'}:${item.id}" aria-pressed="${pinned}"
+      aria-label="Pin ${item.name}" title="${pinned?'Unpin':'Pin'} ${item.name}">${icon('pin',18)}</button>
+    ${suggested?'':historyReference(item,false)}
+  </div>`
+}
+function markPinnedRows(){
+  for(const row of document.querySelectorAll('#grid .result')){
+    const pinned=pins.has(+row.dataset.id)
+    row.classList.toggle('pinned',pinned)
+    row.firstElementChild.ariaDescription=pinned?'Pinned for comparison':null
+  }
+}
+function pinsChanged(){
+  markPinnedRows()
+  drawPins()
+}
+function highlightPoints(ids){
+  const cloud=$('#dots')
+  const front=[]
+  let inspected
+  for(const dot of cloud.children){
+    const id=+dot.dataset.id
+    const pinned=dot.classList.toggle('pinned',pins.has(id))
+    dot.classList.toggle('inspected',active===id)
+    if(active===id) inspected=dot
+    else if(pinned) front.push(dot)
+  }
+  if(inspected) front.push(inspected)
+  cloud.classList.toggle('watching',front.length>0)
+  if(front.length){
+    // Keep hit testing and axis transitions in paint order. The top point wins ties.
+    cloud.append(...front)
+    plotted=Array.from(cloud.children,dot=>records[+dot.dataset.id])
+  }
+
+  const offScale=Array.from(ids,id=>fitLimit(records[id])).filter(Boolean)
+  const button=$('#fitSelection')
+  button.hidden=!offScale.length
+  if(!offScale.length) return
+  const fit=Math.max(...offScale)
+  button.dataset.act='fit:'+fit
+  button.innerHTML=`${offScale.length} <span>selected </span>off scale · <u>Show at ${fit}%</u>`
+}
+let expandedSuggestions=false
+let showOther=false
+function definingGroup(ids){
+  // Only explicit reference labels qualify. The plot zoom and ribbon cutoff don't apply.
+  const labeled=Array.from(inScope,id=>records[id])
+    .filter(({item})=>!ids.has(item.id) && references.get(item.id)?.basis && passesFilter(item))
+  const observed=labeled.filter(r=>r.b.kind==='value').sort(byMagnitude).map(r=>r.item.id)
+  if(!observed.length){
+    let reason='No lineage-defining labels available for these results.'
+    if(!paired.length) reason='No sites reported in both windows.'
+    else if(labeled.length) reason=labeled.some(r=>r.b.why)
+      ?'Incomplete evidence for lineage-defining mutations and motifs.'
+      :`No lineage-defining mutations or motifs observed in ${windowName(later)}.`
+    return {visible:[],empty:reason}
+  }
+  const count=new Set(observed.map(id=>references.get(id).present[0])).size
+  const visible=ids.size?(showOther?observed:[]):(expandedSuggestions?observed:observed.slice(0,3))
+  return {visible,total:observed.length,count}
+}
+function groupHTML({total,count,empty},selected,content){
+  if(empty) return selected?'':`<p class="suggestionEmpty">${empty}</p>
+    <p class="suggestionHelp">Open a row to preview its history, or pin points on the plot.</p>`
+  const heading=selected?`<button class="between" data-act="otherHistories" aria-controls="otherGroup"
+    aria-expanded="${showOther}">Other lineage-defining mutations &amp; motifs
+    <span class="row">${total}${icon('down',15)}</span></button>`:'Lineage-defining mutations &amp; motifs'
+  const toggle=!selected && total>3?`<button class="row" data-act="suggestions" aria-controls="suggestedItems"
+    aria-expanded="${expandedSuggestions}"><span>${expandedSuggestions?'Show fewer':`View all ${total}`}</span>${icon('down',13)}</button>`:''
+  return `<section class="suggestions" aria-labelledby="suggestTitle">
+    <h3 id="suggestTitle">${heading}</h3>
+    <div id="otherGroup" ${selected && !showOther?'hidden':''}>
+      <small class="contextLine">${total} observed · ${count} reference lineage${count===1?'':'s'}</small>
+      <div id="suggestedItems">${content}</div>
+      ${selected?'':`<div class="between suggestionHelp">${toggle}<span>Open a row or pin points on the plot.</span></div>`}
+    </div>
+  </section>`
+}
+function drawPins(){
+  // Inspecting previews one identity without changing any persistent pins.
+  const ids=active===null?pins:new Set([active,...pins])
+  highlightPoints(ids)
+  $('[data-act="levels"]').setAttribute('aria-pressed',!changeHistory)
+  $('[data-act="steps"]').setAttribute('aria-pressed',changeHistory)
+  const clear=$('.clearPins')
+  clear.disabled=!pins.size
+  clear.title=active!==null && pins.size?'Esc closes details first. Press again to clear pins.':''
+  syncEscapeHint()
+  $('#pinCount').textContent=ids.size?`${ids.size} selected`:''
+  if(!ids.size) showOther=false
+  const group=definingGroup(ids)
+  const {rows,top}=historyRows([...ids,...group.visible])
+  const content=rows.map((row,i)=>historyRow(row,top,i>=ids.size))
+  const selected=ids.size?`<div id="historyList" role="region" aria-label="Selected histories" tabindex="0">
+    ${content.slice(0,ids.size).join('')}</div>`:''
+  const other=groupHTML(group,ids.size,content.slice(ids.size).join(''))
+  if(!rows.length){
+    $('#traces').innerHTML=other
+    return
+  }
+  const scale=changeHistory?`±${top} pp · ${14*(later-earlier)} days apart`:`0–${top}% · 14-day windows`
+  const axis=rows.some(r=>r.values.some(v=>!v.why))?scale:'No comparable values'
+  const scrollTop=$('#historyList')?.scrollTop||0
+  $('#traces').innerHTML=`<div class="between chartLine"><span>${axis}</span>
+    <span id="traceDate">${windowName(later)}</span></div>
+    ${selected}${other}
+    <div class="chartLine traceLegend">○ Zero · — No report · ▧ Unavailable</div>`
+  if(ids.size) $('#historyList').scrollTop=scrollTop
+}
+function readTraces(t){
+  if(!$('#traceDate')) return
+  $('#traceDate').textContent=windowName(t)
+  for(const row of stage.querySelectorAll('.historyRow')){
+    const point=row.querySelector(`[data-step="${t}"]`)
+    row.querySelector('.cursor')?.classList.remove('cursor')
+    point.classList.add('cursor')
+    const value=row.querySelector('.point')
+    if(value) value.textContent=point.dataset.value
+  }
+}
+
+function evidence({item,a,b,diff}){
+  if(diff===null){
+    const msg=paired.length?'No joint coverage across the same sites.':'No sites reported in both windows.'
+    return `<div class="message">${msg} No change can be shown.</div>`
+  }
+  const count=v=>`${fmt(v.hits)} / ${fmt(v.total)}`
+  const line=(t,v)=>`<div class="period"><span>${windowName(t)}</span>
+    <b>${rate(v)}</b><span>${count(v)}</span></div>`
+  const same=Math.floor(b.hits*.72)
+  const detail=item.parts && b.hits?`${fmt(same)} same read, ${fmt(b.hits-same)} paired only in the later window. `:''
+  return `<div class="metric"><b class="${tint(diff)}">${diffText(diff)}</b><small>frequency change</small></div>
+    ${line(earlier,a)}${line(later,b)}
+    ${timeline(item)}
+    <details><summary>Fragment counts</summary>
+      <p class="price">Supporting / eligible fragments. ${detail}The two selected windows use identical contributing sites. Other periods show available reports from those sites.</p>
+    </details>`
+}
+function referenceLink(name,caption){
+  return `<button class="referenceLink" data-act="reference:${name}" aria-haspopup="dialog">
+    ${name}<small>${caption}</small>${icon('right',14)}</button>`
+}
+function referenceHeading(label,value,body,expanded=false){
+  if(!body) return `<div class="lineageStatus">${label}<small>${value}</small></div>`
+  return `<details ${expanded?'open':''}><summary>${label}
+    <span class="row">${value}${icon('right',14)}</span></summary>
+    <div class="referenceRows">${body}</div></details>`
+}
+function lineageInfo(item){
+  const card=references.get(item.id)
+  const {present=[],basis}=card||{}
+  const count=present.length
+  const empty=card?'None':'Not assessed'
+  const defining=basis?referenceLink(present[0],basis):''
+  const note=basis==='Whole motif'?'<p class="referenceNote">The combination is exclusive. Its mutations are shared.</p>':''
+  const branches=families.map(({name,members})=>{
+    const n=members.filter(member=>present.includes(member)).length
+    if(!n) return ''
+    const coverage=n===members.length?`All ${n} descendants`:`${n} of ${members.length}`
+    return referenceLink(name,coverage)
+  })
+  const rows=count===1?referenceLink(present[0],''):branches.join('')
+  const total=count?`${count} lineage${count===1?'':'s'}`:empty
+  return `<section class="lineageInfo">
+    <h3 class="between">Pango lineages<small>Fictional reference</small></h3>
+    ${referenceHeading('Lineage-defining',basis?'1 lineage':empty,defining+note,true)}
+    ${referenceHeading('Present in',total,rows,!basis)}
+  </section>`
+}
+function annotationHTML(item){
+  const a=annotations.get(item.id)
+  const tags=fields.flatMap((f,i)=>a && a.fields[i]!=='Unassessed'?[`${f}: ${a.fields[i]}`]:[])
+  return `<section><h3>Annotation</h3>
+    <p>${a?escapeText([a.status,...tags].join(' · ')):'Not yet annotated'}</p>
+    ${a?.note?`<p>${escapeText(a.note)}</p>`:''}
+  </section>`
+}
+function inspector(){
+  const record=records[active]
+  const {item,b}=record
+  const related=item.parts||item.related.filter(inLineageSelection)
+  const options=related.map(r=>{
+    const v=records[r.id]
+    return `<button class="quietBtn rel" data-act="item:${r.id}">
+      <span class="join">${nameHTML(r,false,!!v.b.hits)}</span>
+      <span class="${tint(v.diff)}">${diffText(v.diff)}</span>${icon('right',13)}</button>`
+  })
+  const hint=`${item.gene.name} · ${kind(item)} · ${range(item)} nt`
+  const n=cohort(item).length
+  const label=annotations.has(item.id)?'Edit annotation':'Add annotation'
+  const edit=reviewer?`<button class="quietBtn noteAction" data-act="edit">${icon('note')}${label}</button>`:''
+  return `<div class="mainItem">
+      <div class="between"><h2 class="join">${nameHTML(item,true,!!b.hits)}</h2>${edit}</div>
+      <button class="icon dismiss" data-act="up" aria-label="Close details" title="Close details">
+        <kbd>Esc</kbd>${icon('close',19)}
+      </button>
+    </div>
+    <p class="quiet">${hint}</p>
+    <section>${evidence(record)}
+      <button class="quietBtn" data-act="coverage">${n} comparable sites · View dates${icon('right',13)}</button>
+    </section>
+    ${lineageInfo(item)}
+    ${annotationHTML(item)}
+    ${related.length?`<section><h3>${item.parts?'Constituent mutations':'Related motifs'}</h3>
+      ${options.join('')}</section>`:''}`
+}
+function editor(id,origin){
+  if(!reviewer||!catalog[id]) return
+  const item=catalog[id]
+  const a=annotations.get(id)||blank()
+  const options=(choices,v)=>choices.map(value=>`<option ${value===v?'selected':''}>${value}</option>`).join('')
+  const assertions=fields.map((label,i)=>`<label class="field between">${label}
+    <select name="field${i}">${options(['Unassessed','Yes','No'],a.fields[i])}</select></label>`)
+  panel.className='editor'
+  dialog('Annotation',`<h3>${item.gene.code} · ${item.name}</h3>
+    <p class="notice">Applies to this ${item.parts?'whole motif, not its individual mutations':'mutation'}, across all sites and dates.</p>
+    <form id="annotation" data-item="${id}" data-origin="${origin}">
+      <label class="field between">Status<select name="status">${options(statuses,a.status)}</select></label>
+      ${assertions.join('')}
+      <label class="notes">Notes<textarea name="note" rows="3" maxlength="1000"
+        placeholder="Add context or a source…">${escapeText(a.note)}</textarea></label>
+      <p class="notice">Preview only. Saved in this tab until reload.</p>
+      <div class="between dialogFoot">
+        <button type="button" class="quietBtn" data-act="close">Cancel</button>
+        <button class="btn primary" type="submit">Save annotation</button>
+      </div>
+    </form>`)
+}
+panel.addEventListener('submit',e=>{
+  e.preventDefault()
+  if(!reviewer||e.target.id!=='annotation') return
+  const id=Number(e.target.dataset.item)
+  const form=new FormData(e.target)
+  const a={status:form.get('status'),note:form.get('note').trim(),fields:fields.map((_,i)=>form.get('field'+i))}
+  if(a.note || a.status!==statuses[0] || a.fields.some(v=>v!=='Unassessed')) annotations.set(id,a)
+  else annotations.delete(id)
+  const origin=e.target.dataset.origin
+  const top=$('aside')?.scrollTop
+  panel.close()
+  renderTable()
+  if(top) $('aside').scrollTop=top
+  const target=$(`[data-act="${origin}"]`)||$('.tabs [aria-pressed=true]')
+  target.focus({preventScroll:true})
+})
+function openTime(){
+  panel.className=''
+  const options=t=>periods.map(i=>`<option value="${i}" ${i===t?'selected':''}>${windowName(i)}</option>`).join('')
+  dialog('Compare windows',`<p>Choose two 14-day periods in 2026. Only sites represented in both contribute to the change.</p>
+    <label class="choice">Earlier<select id="earlier">${options(earlier)}</select></label>
+    <label class="choice">Later<select id="later">${options(later)}</select></label>
+    <p id="preview"></p>
+    <div class="between dialogFoot"><button class="quietBtn" data-act="close">Cancel</button>
+      <button class="btn primary" data-act="applyTime">Compare</button></div>`)
+  preview()
+}
+function preview(){
+  const a=+$('#earlier').value,b=+$('#later').value
+  $('#preview').textContent=b>a?`${inBoth(a,b).length} of ${selected.length} sites in both windows.`:'Choose a later second window.'
+  $('[data-act="applyTime"]').disabled=b<=a
+}
+function siteLine(item,t,id){
+  const dates=visits[id][t]
+  const dots=dates.map(d=>`<i style="grid-column:${d+1}"></i>`)
+  const exact=dates.map(d=>day(today(t,d))).join(', ')
+  const value=item && dates.length?`<span class="raw">${rate(individual(item,t,[id]))}</span>`:''
+  return `<div><div class="dayLine">${dots.join('')}</div>
+    <span class="lineLabel">${exact||'No report'}</span>${value}</div>`
+}
+function showRoster(){
+  const item=catalog[panel.dataset.rosterItem]
+  const ids=item?cohort(item):paired
+  const q=$('#lookup').value.toLowerCase().trim()
+  const matching=selected.filter(id=>sites[id].name.toLowerCase().includes(q))
+  const lines=matching.map(id=>{
+    const ok=ids.includes(id)
+    return `<div class="event datesGrid"><div>${sites[id].name}
+      <div class="flag ${ok?'ok':''}">${ok?'Matched':'Not compared'}</div></div>
+      ${siteLine(item,earlier,id)}${siteLine(item,later,id)}</div>`
+  })
+  $('.roster').innerHTML=lines.join('')||'<p>No matching sites.</p>'
+}
+function coverage(id=active){
+  panel.dataset.rosterItem=id??''
+  const item=catalog[id]
+  panel.className='coverage'
+  const count=item?cohort(item).length:paired.length
+  const qualified=item?.parts?' with joint coverage':''
+  dialog('Collection dates',`<p class="notice">${item?item.name+' · ':''}${count} of ${selected.length} sites in both windows${qualified}.
+    Each dot marks a collection day. Other sites are shown but excluded from change.</p>
+    <label class="searchbox small">${icon('search')}<input id="lookup" placeholder="Find a site" aria-label="Find a site"></label>
+    <div class="datesGrid topDates"><span>Site</span><span>${windowName(earlier)}</span><span>${windowName(later)}</span></div>
+    <div class="roster"></div>`)
+  showRoster()
+}
+function explain(){
+  panel.className=''
+  dialog('About this draft',`
+    <p>Invented sites, counts and annotations. The approximate SARS-CoV-2 schematic omits overlaps and is not a reference sequence.</p>
+    <p><b>Frequency change first.</b> The list starts with the largest movement in either direction, measured in percentage points (pp). The two frequencies use the same sites. No comparison is different from zero.</p>
+    <p>A mutation is an individual substitution here. A motif is a group of mutations observed together on a fragment. Similar frequency histories alone do not make a motif.</p>
+    <p>Click the barcode or a label to select a gene. Drag the outline to pan or resize the selection. Wide bands show how the number of distinct mutations in a local window varies. Thin marks show frequency changes. Stack the tracks to see density above frequency.</p>
+    <p>The window width in nt is a display experiment. Cells stop at gene boundaries. The outline never changes their width. Search, annotation and the table tabs filter the highlighted mutations.</p>
+    <p>Drag the two dates together to keep their separation. Each tick marks the start of a 14-day period. The two highlighted periods use the same sites, which can change as you scrub.</p>
+    <p><b>Pango lineages</b> filters mutations and motifs by fictional reference associations, not wastewater abundance. All lineages includes unassessed rows. Lineage-defining means exclusive in the full reference, not just your selection. It does not establish lineage presence in wastewater.</p>
+    <p>Open a row to preview its history. Shift-click another row to pin both, then Shift-click more to add them individually. Only the last item opens in detail. Escape closes item details, then clears visible pins, then returns to Whole genome. Each press takes one step. The sites and comparison dates stay the same.</p>
+    <p>${frequencyHint} For example, 1% earlier and 3% later is outside a 2% limit.</p>
+    <p>The plot includes all matching pages without the table’s annotation filter. The mean is the midpoint of the two displayed frequencies. Click a point or draw a loop to pin items. Changing coordinates or dates keeps their identities, not the loop.</p>
+    <p>Frequency histories use reports from sites matched in the selected comparison. The inspector scales its chart to one mutation or motif. The sidebar uses one scale across all selected histories.</p>
+    <p>Change histories use the same time separation as the date controls. Each bar compares sites represented at both ends of its own pair. Blank leading positions have no earlier window.</p>
+    <p>Use the matched sites link to see actual dates in the mock. Select a row for evidence. A bridge means current fragment support; a plus sign preserves the names without claiming support.</p>
+    <p>Reviewer and Viewer are interface previews only. Annotations are cleared on reload.</p>`)
+}
+function syncWindow(){
+  const el=$('.window')
+  if(!el || !page.bounds) return
+  const [a,b]=page.bounds
+  el.style.left=percent(a)+'%'
+  el.style.width=percent(b-a)+'%'
+  const set=(element,num,min,max)=>{
+    element.setAttribute('aria-valuenow',num)
+    element.setAttribute('aria-valuemin',min)
+    element.setAttribute('aria-valuemax',max)
+    element.setAttribute('aria-valuetext',`${kb(num)} kb`)
+  }
+  set(el,a,0,span-(b-a))
+  set(el.firstElementChild,a,0,b-100)
+  set(el.lastElementChild,b,a+100,span)
+  const interval=$('#interval')
+  interval.firstElementChild.textContent=kb(a)
+  interval.lastElementChild.textContent=kb(b)
+  if(drag?.active) $('.genePick span').textContent=interval.textContent
+}
+function adjust(mode,[a,b],dx){
+  if(mode==='start') return [clamp(a+dx,0,b-100),b]
+  if(mode==='end') return [a,clamp(b+dx,a+100,span)]
+  const shift=clamp(dx,-a,span-b)
+  return [a+shift,b+shift]
+}
+function coord(rect,x){
+  return Math.round(clamp((x-rect.left)/rect.width,0,1)*span)
+}
+function begin(e){
+  const bar=e.target.closest('.barcode')
+  if(!bar || !e.isPrimary || e.button!==0 || drag) return
+  const box=bar.getBoundingClientRect()
+  const x=coord(box,e.clientX)
+  drag={id:e.pointerId,box,x,px:e.clientX,src:page.bounds,grip:e.target.dataset.grip}
+  stage.setPointerCapture(e.pointerId)
+  tip.hidden=true
+}
+function move(e){
+  if(!drag || drag.id!==e.pointerId) return
+  const {x,box,src,grip}=drag
+  const now=coord(box,e.clientX)
+  if(!drag.active && Math.abs(e.clientX-drag.px)<4) return
+  drag.active=true
+  if(grip) drag.bounds=adjust(grip,src,now-x)
+  else{
+    const a=clamp(Math.min(now,x),0,span-100)
+    drag.bounds=[a,Math.max(a+100,Math.max(now,x))]
+  }
+  page.bounds=drag.bounds
+  syncWindow()
+}
+function end(e){
+  if(!drag || e.pointerId!==drag.id) return
+  const d=drag
+  drag=null
+  if(stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId)
+  if(e.type!=='pointerup'){
+    if(d.src) page.bounds=d.src
+    return render()
+  }
+  if(!d.active && (d.grip==='start' || d.grip==='end')) return
+  page.bounds=d.bounds||boundsOf(geneAt(d.x))
+  commitWindow()
+}
+panel.addEventListener('input',e=>{
+  const el=e.target
+  if(el.id==='earlier'||el.id==='later') return preview()
+  if(el.id==='lookup') return showRoster()
+  if(el.id==='placeQuery') return placeRows()
+  if(el.id==='lineageQuery') return renderLineageTree()
+  if(el.dataset.lineage){
+    for(const name of lineageNodes.get(el.dataset.lineage).members){
+      if(el.checked) lineageDraft.add(name)
+      else lineageDraft.delete(name)
+    }
+    return syncLineages()
+  }
+  if(!el.matches('[data-site]')) return
+  if(el.checked) draft.add(+el.dataset.site)
+  else draft.delete(+el.dataset.site)
+  syncSites()
+})
+// A drag out of a field and a click in the dialog's padding are not backdrop clicks.
+function onBackdrop(e){
+  if(e.target!==panel) return false
+  const {left,right,top,bottom}=panel.getBoundingClientRect()
+  return e.clientX<left || e.clientX>=right || e.clientY<top || e.clientY>=bottom
+}
+let backdropPress=false
+panel.addEventListener('pointerdown',e=>{
+  backdropPress=e.isPrimary && e.button===0 && onBackdrop(e)
+})
+panel.addEventListener('click',e=>{
+  if(backdropPress && e.detail && onBackdrop(e)) return panel.close()
+  const toggle=e.target.closest('[data-branch]')
+  if(toggle){
+    const subtree=toggle.closest('li').querySelector('ul')
+    subtree.hidden=!subtree.hidden
+    toggle.setAttribute('aria-expanded',!subtree.hidden)
+    return
+  }
+  const button=e.target.closest('[data-act]')
+  if(!button) return
+  const cmd=button.dataset.act
+  if(cmd==='applyLineages') return applyLineages()
+  if(cmd==='allLineages' || cmd==='clearLineages'){
+    lineageDraft=new Set(cmd==='allLineages'?allLineages:[])
+    return syncLineages()
+  }
+  if(cmd==='selectAll' || cmd==='none'){
+    draft=new Set(cmd==='selectAll'?entire:[])
+    return syncSites()
+  }
+  if(cmd==='apply') selected=entire.filter(id=>draft.has(id))
+  if(cmd==='applyTime'){
+    earlier=+$('#earlier').value
+    later=+$('#later').value
+  }
+  panel.close()
+  if(cmd==='close') return
+  refresh()
+  render()
+})
+
+function renderTable(matches=matched(catalog)){
+  const groups=scoped(matches)
+  $('.tabs').innerHTML=tabs(groups)
+  const split=$('#split')
+  split.classList.toggle('open',active!==null)
+  $('#grid').innerHTML=rowsHTML(groups[page.kind])
+  if(pins.size) markPinnedRows()
+  $('aside')?.remove()
+  if(active!==null){
+    split.insertAdjacentHTML('beforeend',`<aside aria-label="Selection">${inspector()}</aside>`)
+  }
+  syncEscapeHint()
+}
+function renderResults(){
+  const matches=matched(catalog)
+  renderTable(matches)
+  const items=groupsInRegion(matches)[page.kind]
+  if(chartsVisible()) drawSpace(items)
+  const changes=items.filter(passesFilter).map(item=>records[item.id])
+    .filter(r=>r.diff!==null && Math.abs(r.diff)>1).sort(byMagnitude)
+  ribbon.update(changes)
+  spotlight.update(changes)
+}
+function render(){
+  cancelLoop()
+  stage.innerHTML=`${header()}<main class="wrap">
+    <div class="intro"><h1>Wastewater Mutation Explorer</h1>
+      <p>Mining public SARS-CoV-2 sequencing reads from wastewater for mutations and motifs of interest.</p>
+    </div>
+    ${scope()}
+    <div id="workspace">
+      <div id="primary">
+        <div id="overview">${overview()}</div>
+        ${scrubber()}
+        <div id="tools" class="between">${toolsBar()}</div>
+        <div id="results">
+          <div id="split"><section id="grid" aria-label="Region results"></section></div>
+        </div>
+      </div>
+      <section id="space" aria-label="Frequency charts" tabindex="-1" ${chartsVisible()?'':'hidden'}>
+        ${spaceHTML()}
+      </section>
+    </div>
+  </main>`
+  $('.intro').after(ribbon.element)
+  $('#space').prepend(spotlight.element)
+  introVisibility.disconnect()
+  introVisibility.observe($('.intro'))
+  renderResults()
+  syncOverview()
+}
+function setBarcodeVisible(visible){
+  barcodeVisible=visible
+  const button=$('.barcodeToggle')
+  button.setAttribute('aria-expanded',visible)
+  button.title=visible?'Hide barcode':'Show barcode'
+  button.querySelector('span').textContent=button.title
+}
+function syncJump(){
+  const button=$('[data-act="jump"]')
+  if(!button) return
+  const {top,bottom}=$('#space').getBoundingClientRect()
+  const readingCharts=top<=innerHeight/2 || bottom<=innerHeight
+  const target=readingCharts?'results':'space'
+  if(button.getAttribute('aria-controls')===target) return
+  button.setAttribute('aria-controls',target)
+  button.querySelector('span').textContent=readingCharts?'Table':'Charts'
+}
+// Rows can move when dates change the order or the inspector changes line wrapping.
+function tablePosition(){
+  const header=$('.labels')?.getBoundingClientRect()
+  const hit=header?.width?document.elementFromPoint(header.left+15,header.bottom+24):null
+  const row=hit?.closest('.result')?.firstElementChild
+  return {top:scrollY,item:row?.dataset.act,y:row?.getBoundingClientRect().top}
+}
+function restoreTablePosition(origin){
+  const row=origin.item && $(`#grid [data-act="${origin.item}"]`)
+  // Rounding up can scroll the last fractional pixel of the reading row past the anchor.
+  if(row) scrollBy(0,Math.floor(row.getBoundingClientRect().top-origin.y))
+  else scrollTo(0,origin.top)
+  return row
+}
+function jumpToCharts(){
+  chartOrigin=tablePosition()
+  $('#space').scrollIntoView()
+  $('#space').focus({preventScroll:true})
+}
+function jumpToTable(){
+  const row=chartOrigin && restoreTablePosition(chartOrigin)
+  if(!chartOrigin) $('#results').scrollIntoView()
+  chartOrigin=null
+  const target=row||$('aside .dismiss')||$('#gene')
+  target.focus({preventScroll:true})
+}
+function toggleSidebar(pointer){
+  cancelLoop()
+  sidebarVisible=!sidebarVisible
+  const button=$('[data-act="sidebar"]')
+  button.setAttribute('aria-expanded',sidebarVisible)
+  button.innerHTML=sidebarLabel()
+  const pane=$('#space')
+  if(!sidebarVisible){
+    syncEscapeHint()
+    return exitPanel(pane,pointer,()=>pane.hidden=true)
+  }
+  pane.hidden=false
+  drawSpace(groupsInRegion(matched(catalog))[page.kind])
+  enterPanel(pane,pointer)
+}
+function resetList(){
+  chartOrigin=null
+  page.start=0
+  active=null
+  showResultsStart()
+}
+function commitWindow(){
+  resetList()
+  render()
+}
+function panelMotion(pointer){
+  return pointer && !matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+const panelEdge={opacity:0,transform:'translateX(12px)'}
+const panelEase='cubic-bezier(.23,1,.32,1)'
+function enterPanel(pane,pointer){
+  for(const animation of pane.getAnimations()) animation.cancel()
+  pane.inert=false
+  if(!panelMotion(pointer)) return
+  pane.animate([panelEdge,{opacity:1,transform:'none'}],{duration:200,easing:panelEase})
+}
+function exitPanel(pane,pointer,finish){
+  if(!panelMotion(pointer)) return finish()
+  pane.inert=true
+  const exit=pane.animate(panelEdge,{duration:150,easing:panelEase})
+  exit.onfinish=()=>{
+    if(pane.isConnected && pane.inert) finish()
+  }
+}
+function setInspection(id){
+  active=id
+  renderTable()
+  if(!chartsVisible()) return
+  drawPins()
+  if(active!==null) $('#historyList').scrollTop=0
+}
+function inspect(id,fromList,pointer){
+  const opening=active===null
+  if(fromList || opening) parentRow={id,top:scrollY}
+  setInspection(id)
+  const close=$('aside .dismiss')
+  close.focus({preventScroll:true})
+  if(close.getBoundingClientRect().top<pinnedHeight() || close.getBoundingClientRect().bottom>innerHeight){
+    close.scrollIntoView({block:'start'})
+  }
+  if(opening) enterPanel($('aside'),pointer)
+}
+function up(){
+  // On phones the inspector replaces the table, so only there return to the opening row.
+  const current=$('#grid').offsetWidth?tablePosition():null
+  setInspection(null)
+  const suggestion=parentRow.suggested && chartsVisible() &&
+    $(`.historyRow[data-id="${parentRow.id}"] :is(.suggestItem,.icon)`)
+  if(suggestion){
+    if(desktop.matches && current) restoreTablePosition(current)
+    suggestion.scrollIntoView({block:desktop.matches?'nearest':'center'})
+    suggestion.focus({preventScroll:true})
+    parentRow=null
+    return
+  }
+  const reading=restoreTablePosition(current||parentRow)
+  const target=$(`#grid [data-act="item:${parentRow.id}"]`)||$('.tabs [aria-pressed=true]')
+  const bounds=target.getBoundingClientRect()
+  const offscreen=bounds.bottom<=pinnedHeight()+40 || bounds.top>=innerHeight
+  if(!current && offscreen) target.scrollIntoView({block:'center'})
+  const focus=offscreen && reading?reading:target
+  focus.focus({preventScroll:true})
+  parentRow=null
+}
+function queryResults(){
+  resetList()
+  page.query=$('#query').value
+  $('.tools kbd').hidden=!!page.query
+  $('[data-act="clear"]').hidden=!page.query
+  renderResults()
+}
+stage.addEventListener('change',e=>{
+  if(!e.target.matches('select')) return
+  const {id,value}=e.target
+  const n=+value
+  if(id==='limit'){
+    limit=n
+    return drawSpace(groupsInRegion(matched(catalog))[page.kind])
+  }
+  if(id==='byName'){
+    if(!value) return
+    pins.add(n)
+    e.target.value=''
+    pinsChanged()
+    $(`.trace[data-id="${n}"]`).scrollIntoView({block:'nearest'})
+    return
+  }
+  if(id==='gene'){
+    page.bounds=n===0?[0,span]:n<=genes.length?boundsOf(genes[n-1]):page.bounds
+    resetList()
+  }
+  if(id==='order'){
+    page.order=orders[n]
+    page.start=0
+  }
+  if(id==='size'){
+    size=pageSizes[n]
+    page.start=size==='All'?0:Math.floor(page.start/size)*size
+  }
+  if(id==='filter'){
+    page.filter=filters[n]
+    resetList()
+  }
+  if(id==='mode') reviewer=n===0
+  if(id==='grain') grain=grains[n]
+  if(id==='layers') layer=layers[n]
+  if(!id) return
+  render()
+  if(id==='size' || id==='order') showResultsStart()
+  $('#'+id)?.focus({preventScroll:true})
+})
+stage.addEventListener('input',e=>{
+  if(e.target.closest('.scrubber')) return shiftPair(+e.target.value)
+  if(e.target.id==='query') queryResults()
+})
+function pinnedHeight(){
+  const comparisonHeight=$('.title').offsetHeight+$('#overview').offsetHeight
+  return comparisonHeight+$('#tools').offsetHeight
+}
+function showResultsStart(){
+  const results=$('#results')
+  if(results.getBoundingClientRect().top<pinnedHeight()) results.scrollIntoView()
+}
+function paginate(step){
+  page.start+=step*size
+  setInspection(null)
+  showResultsStart()
+}
+function handle(act,event){
+  const pointer=event?.detail>0
+  const [cmd,arg]=act.split(':')
+  switch(cmd){
+    case 'barcode':return setBarcodeVisible(!barcodeVisible)
+    case 'jump':return $('[data-act="jump"]').getAttribute('aria-controls')==='space'
+      ?jumpToCharts():jumpToTable()
+    case 'sidebar':return toggleSidebar(pointer)
+    case 'sites':return openSites()
+    case 'lineages':return openLineages()
+    case 'reference':return openLineages(arg,event.target.closest('.historyRow')?.dataset.id)
+    case 'otherHistories':
+    case 'suggestions':{
+      if(cmd==='otherHistories') showOther=!showOther
+      else expandedSuggestions=!expandedSuggestions
+      drawPins()
+      const toggle=$(`[data-act="${cmd}"]`)
+      toggle.focus({preventScroll:true})
+      const reveal=cmd==='otherHistories' && showOther?$('.suggestions'):toggle
+      return reveal.scrollIntoView({block:'nearest'})
+    }
+    case 'suggest':
+      inspect(+arg,true,pointer)
+      parentRow.suggested=true
+      return
+    case 'sitesTimeline':return coverage(null)
+    case 'coverage':return coverage()
+    case 'time':return openTime()
+    case 'older':return shiftPair(earlier-1)
+    case 'newer':return shiftPair(earlier+1)
+    case 'endpoints':
+    case 'difference':
+      changeAxes=cmd==='difference'
+      return movePoints(pointer)
+    case 'levels':
+    case 'steps':
+      changeHistory=cmd==='steps'
+      return drawPins()
+    case 'clearPins':
+      pins.clear()
+      return pinsChanged()
+    case 'fit':
+      limit=+arg
+      $('#limit').value=arg
+      drawSpace(groupsInRegion(matched(catalog))[page.kind])
+      if(!pointer) $('#limit').focus({preventScroll:true})
+      return
+    case 'pin':
+    case 'unpin':{
+      const row=event.target.closest('.historyRow')
+      const neighbor=row.nextElementSibling||row.previousElementSibling
+      if(cmd==='pin') pins.add(+arg)
+      else pins.delete(+arg)
+      pinsChanged()
+      if(pointer) return
+      const id=cmd==='pin' || active===+arg?arg:neighbor?.dataset.id
+      const target=$(`.historyRow[data-id="${id}"] .icon`)||$('#byName')
+      return target.focus({preventScroll:true})
+    }
+    case 'info':return explain()
+    case 'up':return exitPanel($('aside'),pointer,up)
+    case 'gene':
+      page.bounds=boundsOf(genes[+arg])
+      commitWindow()
+      if(!pointer) $(`[data-act="${act}"]`).focus({preventScroll:true})
+      return
+    case 'wholeGenome':
+      page.bounds=[0,span]
+      commitWindow()
+      return $('#gene').focus({preventScroll:true})
+    case 'item':{
+      const fromList=!!event?.target.closest('#grid')
+      if(fromList && event.shiftKey){
+        if(active!==null) pins.add(active)
+        pins.add(+arg)
+      }
+      return inspect(+arg,fromList,pointer)
+    }
+    case 'edit':return editor(active,act)
+    case 'annotate':return editor(+arg,act)
+
+    case 'period':
+      if(+arg===earlier || +arg===later) return coverage()
+      openTime()
+      if(+arg<later) $('#earlier').value=arg
+      else $('#later').value=arg
+      return preview()
+    case 'clear':
+      $('#query').value=''
+      queryResults()
+      return $('#query').focus()
+    case 'tab':
+      page.kind=arg
+      resetList()
+      renderResults()
+      return $('.tabs [aria-pressed=true]').focus({preventScroll:true})
+    case 'next':return paginate(1)
+    case 'prev':return paginate(-1)
+    case 'resetFilters':
+      page.filter=filters[0]
+      page.query=''
+      resetList()
+      return render()
+  }
+}
+stage.addEventListener('click',e=>{
+  const button=e.target.closest('[data-act]')||e.target.closest('.suggestion')?.querySelector('.suggestItem')
+  if(button) handle(button.dataset.act,e)
+  else if(e.target.closest('.searchbox')) $('#query').focus()
+})
+stage.addEventListener('pointerdown',begin)
+stage.addEventListener('pointermove',move)
+stage.addEventListener('pointermove',describeTile)
+stage.addEventListener('pointerdown',startLoop)
+stage.addEventListener('pointermove',traceLoop)
+for(const event of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(event,finishLoop)
+stage.addEventListener('pointerover',e=>{
+  const step=e.target.closest('[data-step]')
+  if(step) readTraces(+step.dataset.step)
+})
+stage.addEventListener('pointerout',e=>{
+  if(e.target.closest('.historyRow') && !e.relatedTarget?.closest('.historyRow')) readTraces(later)
+})
+stage.addEventListener('pointerleave',()=>tip.hidden=true)
+window.addEventListener('scroll',()=>{
+  syncJump()
+  tip.hidden=true
+  if(!barcodeVisible && scrollY<=0) setBarcodeVisible(true)
+})
+desktop.addEventListener('change',render)
+for(const name of ['pointerup','pointercancel','lostpointercapture']) stage.addEventListener(name,end)
+function escapeAction(){
+  if(active!==null) return 'up'
+  if(chartsVisible() && pins.size) return 'clearPins'
+  if(page.bounds[0]!==0 || page.bounds[1]!==span) return 'wholeGenome'
+}
+function syncEscapeHint(){
+  const action=escapeAction()
+  $('[aria-keyshortcuts="Escape"]')?.removeAttribute('aria-keyshortcuts')
+  if(action) $(`[data-act="${action}"]`)?.setAttribute('aria-keyshortcuts','Escape')
+}
+document.addEventListener('keydown',e=>{
+  if(panel.open || e.ctrlKey || e.metaKey || e.altKey) return
+  if(e.key==='Escape'){
+    if(e.repeat) return
+    if(lasso) return cancelLoop()
+    if(drag) return end({pointerId:drag.id,type:'pointercancel'})
+    if(e.target.id==='query' && e.target.value) return
+    const action=escapeAction()
+    if(!action) return
+    e.preventDefault()
+    return handle(action)
+  }
+  if(e.target.matches('input,select,textarea')) return
+  if(e.target.matches('.genes g') && (e.key==='Enter' || e.key===' ')){
+    e.preventDefault()
+    return handle(e.target.dataset.act)
+  }
+  if(e.key==='/'){
+    e.preventDefault()
+    return $('#query').focus()
+  }
+  const grip=e.target.dataset.grip
+  if(!grip || !['ArrowLeft','ArrowRight'].includes(e.key)) return
+  e.preventDefault()
+  const step=e.shiftKey?500:50
+  page.bounds=adjust(grip,page.bounds,e.key==='ArrowLeft'?-step:step)
+  commitWindow()
+  $(`[data-grip="${grip}"]`).focus({preventScroll:true})
+})
+// These fictional reports cover one comparison. They are not derived from marker frequencies.
+const reportExamples=[
+  ['EX-A.1','Rising'],['EX-B.3','Falling'],['EX-C.4','Rising'],['EX-D.2','Rising'],
+  ['EX-E.3','Falling'],['EX-F.1','Rising'],['EX-G.1','Falling'],['EX-H.2','Rising']
+]
+function reportCard([name,trend],index){
+  const rising=trend==='Rising'
+  return `<button class="changeItem" data-report="${index}">
+    <span class="join">${name}</span>
+    <b class="trend ${rising?'rise':'fall'}">${icon(rising?'upward':'downward',16)}${trend}</b>
+  </button>`
+}
+function openReport(index){
+  const [name,trend]=reportExamples[index]
+  panel.className=''
+  dialog(`${name} · ${trend.toLowerCase()}`,`<p>Fictional lineage report · ${windowName(earlier)} → ${windowName(later)}</p>
+    <p>This example illustrates a reported direction, not a prevalence estimate. It is independent of the mutation measurements.</p>`)
+}
+function changeCard({item,a,b,diff},single){
+  const levels=single?`<span class="reading">${rate(a)} → ${rate(b)}</span>`:''
+  const label=`${item.gene.code} · ${item.name}, ${diffText(diff)}`
+  return `<button class="changeItem" data-change="${item.id}" title="${label}" aria-label="Inspect ${label}">
+    <span class="gene">${item.gene.code}</span>
+    <span class="join">${nameHTML(item,false,!!b.hits)}</span>${levels}
+    <b class="${tint(diff)}">${diffText(diff)}</b>
+  </button>`
+}
+const lessMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const finePointer=matchMedia('(hover:hover) and (pointer:fine)')
+function changeCarousel(id){
+  const single=id==='spotlight'
+  const placement=single?'Sidebar':'Ribbon'
+  const modes=['Mutations & motifs','Lineage reports']
+  const element=document.createElement('section')
+  element.id=id
+  element.className='changeStrip'
+  element.setAttribute('aria-label',`${placement} rapid changes`)
+  element.setAttribute('aria-roledescription','carousel')
+  element.innerHTML=`<div class="changes">
+    <div class="row changeMode">
+      ${picker(id+'Mode',modes,modes[single?1:0],`${placement}: show rapid changes in`)}
+      <small></small>
+    </div>
+    <div class="row changeButtons">
+      <button class="icon" data-advance="-1" aria-label="Previous change">${icon('left')}</button>
+      <button class="icon" data-play></button>
+      <button class="icon" data-advance="1" aria-label="Next change">${icon('right')}</button>
+    </div>
+    <div class="changeClip" aria-live="off"><div class="changeTrack"></div></div>
+  </div>`
+  const mode=element.querySelector('select')
+  const clip=element.querySelector('.changeClip')
+  const track=element.querySelector('.changeTrack')
+  const play=element.querySelector('[data-play]')
+  let changes=[],cards=[],first=0,width=0,animation
+  let visible=false,paused=lessMotion.matches
+
+  function playback(){
+    const label=paused?'Play changes':'Pause changes'
+    play.title=label
+    play.setAttribute('aria-label',label)
+    play.innerHTML=icon(paused?'play':'pause',17)
+    if(!animation) return
+    const reading=finePointer.matches && clip.matches(':hover')
+    if(paused || !visible || document.hidden || panel.open || reading) animation.pause()
+    else animation.play()
+  }
+  function slide(){
+    // A single duplicate fills the trailing edge until the first card has passed.
+    const copy=track.firstElementChild.cloneNode(true)
+    copy.tabIndex=-1
+    copy.setAttribute('aria-hidden','true')
+    track.append(copy)
+    const distance=track.firstElementChild.getBoundingClientRect().width
+    const move=[{transform:'translateX(0)'},{transform:`translateX(-${distance}px)`}]
+    return track.animate(move,{duration:distance/0.028,easing:'linear',fill:'forwards'})
+  }
+  function show(){
+    animation?.cancel()
+    animation=null
+    clip.scrollLeft=0
+    width=clip.clientWidth
+    const count=single?1:cards.length
+    const sequence=Array.from({length:count},(_,i)=>cards[(first+i)%cards.length])
+    track.innerHTML=sequence.join('')
+    const canMove=cards.length>1 && (single || track.scrollWidth>width+1)
+    for(const control of element.querySelectorAll('.changeButtons button')) control.disabled=!canMove
+    if(!canMove || !width) return playback()
+
+    animation=single
+      ?track.animate([{opacity:1},{opacity:0}],{delay:5000,duration:150,easing:panelEase})
+      :slide()
+    animation.onfinish=()=>{
+      first=(first+1)%cards.length
+      show()
+      if(single && !lessMotion.matches) track.animate([{opacity:0},{opacity:1}],{duration:200,easing:panelEase})
+    }
+    playback()
+  }
+  function update(next){
+    changes=next
+    const reports=mode.value==='1'
+    element.querySelector('.pick span').textContent=modes[mode.selectedIndex]
+    const note=element.querySelector('small')
+    note.textContent=reports?(lineageSelection?'All · fictional':'Fictional'):'|Δ| > 1 pp'
+    note.title=reports?'Fictional reports for all lineages, independent of the reference filter':
+      'Absolute change greater than 1 percentage point · illustrative cutoff'
+
+    const reported=earlier===10 && later===11 && selected.length===sites.length
+    const feed=reports?(reported?reportExamples.map(reportCard):[]):changes.map(r=>changeCard(r,single))
+    if(!feed.length){
+      const empty=paired.length?'No matching changes above 1 pp.':'No matched comparison.'
+      feed.push(`<span class="changeEmpty">${reports?'No lineage report for this comparison.':empty}</span>`)
+    }
+    if(feed.length===cards.length && feed.every((card,i)=>card===cards[i])) return
+    cards=feed
+    first=0
+    show()
+  }
+  mode.addEventListener('change',e=>{
+    e.stopPropagation()
+    update(changes)
+  })
+  element.addEventListener('click',e=>{
+    const button=e.target.closest('button')
+    if(!button || button.disabled) return
+    const {advance,change,report}=button.dataset
+    if(change!==undefined) return inspect(+change,true,e.detail>0)
+    if(report!==undefined) return openReport(+report)
+    if(advance){
+      paused=true
+      first=(first+cards.length+Number(advance))%cards.length
+      return show()
+    }
+    paused=!paused
+    if(!paused) clip.scrollLeft=0
+    playback()
+  })
+  function pause(){
+    paused=true
+    playback()
+  }
+  element.addEventListener('focusin',e=>{
+    if(e.target.matches(':focus-visible')) pause()
+  })
+  clip.addEventListener('pointerenter',playback)
+  clip.addEventListener('pointerleave',playback)
+  lessMotion.addEventListener('change',()=>{if(lessMotion.matches) pause()})
+  document.addEventListener('visibilitychange',playback)
+  new MutationObserver(playback).observe(panel,{attributes:true,attributeFilter:['open']})
+  new IntersectionObserver(entries=>{
+    visible=entries.at(-1).isIntersecting
+    playback()
+  }).observe(element)
+  new ResizeObserver(()=>{
+    if(clip.clientWidth && width!==clip.clientWidth) show()
+  }).observe(clip)
+  return {element,update}
+}
+const ribbon=changeCarousel('ribbon')
+const spotlight=changeCarousel('spotlight')
+function introduce(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const easing='cubic-bezier(.22,.72,.2,1)'
+  const selection=$('.window').animate([
+    {opacity:0,transform:'scaleX(1.18)'},{opacity:1,transform:'scaleX(1)'}
+  ],{duration:230,easing})
+  const results=[$('#tools'),$('#results')].map(node=>node.animate([
+    {opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}
+  ],{duration:210,delay:200,easing,fill:'backwards'}))
+  function finish(){
+    selection.cancel()
+    for(const animation of results) animation.cancel()
+    stage.removeEventListener('pointerdown',finish,true)
+    document.removeEventListener('keydown',finish,true)
+  }
+  stage.addEventListener('pointerdown',finish,true)
+  document.addEventListener('keydown',finish,true)
+  results[0].onfinish=finish
+}
+refresh()
+seedNotes()
+render()
+introduce()
+</script>
+</body>
+</html>
